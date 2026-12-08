@@ -1,0 +1,4337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VibePulse LIVE">
+<title>⚡ VibePulse LIVE</title>
+<base href="/Vibepulsepro/">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<style>
+:root {
+  --bg-dark: #050505;
+  --accent-pink: #fe2c55;
+  --accent-cyan: #25f4ee;
+  --accent-green: #22c55e;
+  --text-light: #ffffff;
+  --text-muted: #a1a1aa;
+}
+
+[data-theme="light"] {
+  --bg-dark: #f4f4f5;
+  --text-light: #09090b;
+  --text-muted: #52525b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-dark);
+  color: var(--text-light);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.app-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--bg-dark);
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0,0,0,0.85);
+}
+
+.top-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: max(10px, env(safe-area-inset-top)) 12px 10px 12px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  z-index: 600;
+  background: linear-gradient(180deg, rgba(5,5,5,0.88) 0%, rgba(5,5,5,0) 100%);
+  pointer-events: auto;
+}
+
+.left-header-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.back-nav-btn {
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  padding: 5px 9px;
+  border-radius: 14px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  pointer-events: auto !important;
+}
+
+.avatar-ring-container {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--accent-pink), var(--accent-cyan));
+  padding: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
+
+.avatar-ring-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #18181b;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.online-dot-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  border: 2px solid #050505;
+}
+
+.brand-logo {
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-badge {
+  background: var(--accent-pink);
+  color: #fff;
+  font-size: 0.54rem;
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-weight: 900;
+}
+
+.center-header-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-dropdown-btn {
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  padding: 6px 11px;
+  border-radius: 16px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  pointer-events: auto !important;
+}
+
+.right-header-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.lowered-comment-btn {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+  left: 58px;
+  z-index: 520;
+  background: rgba(15, 15, 20, 0.92);
+  border: 1px solid rgba(37, 244, 238, 0.55);
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+  pointer-events: auto !important;
+}
+
+.lowered-comment-btn:active {
+  transform: scale(0.94);
+}
+
+.active-users-pill {
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #fff;
+  padding: 5px 9px;
+  border-radius: 14px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  pointer-events: auto !important;
+}
+
+.feature-menu-panel {
+  display: none;
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(320px, calc(100vw - 24px));
+  max-height: 76vh;
+  overflow-y: auto;
+  background: rgba(15, 15, 20, 0.98);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  padding: 10px;
+  z-index: 2500;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.9);
+  pointer-events: auto !important;
+}
+
+.feature-menu-panel.active {
+  display: flex !important;
+}
+
+.menu-item-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto !important;
+}
+
+.menu-item-btn:hover {
+  background: rgba(254, 44, 85, 0.22);
+}
+
+.menu-radio-section {
+  background: rgba(9, 9, 11, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.radio-select-menu {
+  width: 100%;
+  background: #18181b;
+  color: #fff;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  outline: none;
+}
+
+.radio-controls-row {
+  display: flex;
+  gap: 6px;
+}
+
+.radio-control-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: bold;
+  text-align: center;
+  pointer-events: auto !important;
+}
+
+.media-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-dark);
+  z-index: 1;
+  overflow: hidden;
+}
+
+.video-feed-container {
+  width: 100%;
+  height: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.video-feed-container::-webkit-scrollbar { display: none; }
+
+.video-feed-item {
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  position: relative;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.video-feed-item video, .video-feed-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: auto;
+}
+
+.video-overlay-info {
+  position: absolute;
+  bottom: 274px;
+  left: 14px;
+  right: 76px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+  pointer-events: none;
+}
+
+.video-author-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.video-author-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.follow-action-btn {
+  background: var(--accent-pink);
+  color: white;
+  border: none;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.68rem;
+  font-weight: bold;
+  cursor: pointer;
+  flex-shrink: 0;
+  pointer-events: auto !important;
+}
+
+.video-caption {
+  font-size: 0.76rem;
+  color: #f4f4f5;
+  line-height: 1.32;
+  max-height: 2.65em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.video-side-actions {
+  position: absolute;
+  bottom: 274px;
+  right: 12px;
+  z-index: 400 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto !important;
+}
+
+.video-action-btn {
+  background: rgba(15, 15, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 5px 6px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  font-size: 0.98rem;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+  pointer-events: auto !important;
+  z-index: 401 !important;
+  position: relative;
+  min-width: 52px;
+}
+
+.video-action-btn span {
+  font-size: 0.56rem;
+  font-weight: 700;
+}
+
+.video-delete-badge {
+  position: absolute;
+  top: 96px;
+  right: 12px;
+  background: rgba(239, 68, 68, 0.92);
+  color: white;
+  border: none;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 405 !important;
+  pointer-events: auto !important;
+}
+
+.left-side-floating-controls {
+  position: absolute;
+  top: 96px;
+  left: 12px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  pointer-events: auto;
+}
+
+.floating-side-icon-btn {
+  width: 38px;
+  height: 38px;
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  font-size: 1.1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+  pointer-events: auto !important;
+  color: white;
+  position: relative;
+  transition: transform 0.14s ease;
+}
+
+.floating-side-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.floating-side-icon-btn .count-badge {
+  font-size: 0.6rem;
+  font-weight: 800;
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.72);
+  padding: 1px 6px;
+  border-radius: 8px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.laugh-hub-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.laugh-popout-panel {
+  display: none;
+  position: absolute;
+  left: 46px;
+  top: 0;
+  background: rgba(15, 10, 20, 0.98);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(254, 44, 85, 0.45);
+  border-radius: 16px;
+  padding: 8px;
+  gap: 6px;
+  flex-direction: column;
+  max-height: 260px;
+  overflow-y: auto;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.9);
+  z-index: 700;
+  min-width: 148px;
+}
+
+.laugh-popout-panel.active {
+  display: flex !important;
+}
+
+.laugh-option-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 5px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.laugh-option-btn:hover,
+.laugh-option-btn:active {
+  transform: scale(1.03);
+  background: rgba(254, 44, 85, 0.35);
+}
+
+.pk-split-container {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #111;
+  position: relative;
+}
+
+.pk-pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #333;
+}
+
+.pk-pane video { width: 100%; height: 100%; object-fit: cover; }
+
+.pk-label-tag {
+  position: absolute;
+  top: 66px;
+  left: 12px;
+  background: rgba(0,0,0,0.75);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: var(--accent-cyan);
+  z-index: 10;
+}
+
+.live-pk-controls-row {
+  position: absolute;
+  top: calc(max(8px, env(safe-area-inset-top)) + 88px);
+  right: 12px;
+  display: block;
+  z-index: 2600 !important;
+  pointer-events: auto !important;
+}
+
+.pk-settings-trigger {
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 22px;
+  padding: 8px 13px;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(24,24,27,0.95), rgba(39,39,42,0.95));
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+.pk-settings-trigger:active {
+  transform: scale(0.96);
+}
+
+.pk-settings-menu {
+  display: none;
+  position: absolute;
+  top: 42px;
+  right: 0;
+  width: min(240px, calc(100vw - 28px));
+  max-height: min(62vh, 420px);
+  overflow-y: auto;
+  padding: 10px;
+  gap: 8px;
+  flex-direction: column;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 14px;
+  background: rgba(14,14,19,0.98);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 38px rgba(0,0,0,0.85);
+  z-index: 2700 !important;
+  pointer-events: auto !important;
+}
+
+.pk-settings-menu.open {
+  display: flex !important;
+}
+
+.pk-settings-menu .live-pk-toggle-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.74rem;
+  text-align: left;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-pk-toggle-btn {
+  background: linear-gradient(135deg, #fe2c55, #ff007f);
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 28px;
+  font-weight: 900;
+  font-size: 0.8rem;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(254, 44, 85, 0.9);
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+.media-placeholder {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.85rem;
+  padding: 18px;
+  width: 92%;
+  max-width: 440px;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+}
+
+.jukebox-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.jukebox-chip-btn {
+  background: rgba(37, 244, 238, 0.14);
+  border: 1px solid rgba(37, 244, 238, 0.4);
+  color: #e4e4e7;
+  padding: 5px 9px;
+  border-radius: 12px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.jukebox-chip-btn:active {
+  background: var(--accent-cyan);
+  color: #050505;
+}
+
+.bottom-overlay {
+  position: absolute;
+  bottom: 66px;
+  left: 0;
+  right: 0;
+  padding: 8px 12px 6px 12px;
+  z-index: 350;
+  background: linear-gradient(0deg, var(--bg-dark) 0%, rgba(5,5,5,0.92) 78%, rgba(5,5,5,0) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.chat-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.chat-scroll-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chat-scroll-btn {
+  background: rgba(24, 24, 27, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  width: 28px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 0.68rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+.chat-scroll-btn:active {
+  background: var(--accent-pink);
+  border-color: var(--accent-pink);
+}
+
+.chat-feed {
+  position: relative;
+  z-index: 360;
+  height: 112px;
+  max-height: 112px;
+  min-height: 0;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 6px;
+  pointer-events: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.45) rgba(255,255,255,0.08);
+}
+.chat-feed::-webkit-scrollbar { width: 5px; }
+.chat-feed::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); border-radius: 4px; }
+.chat-feed::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.45); border-radius: 4px; }
+
+.chat-bubble {
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  color: #fff;
+  width: fit-content;
+  max-width: 95%;
+  word-break: break-word;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.active-room-tag {
+  align-self: flex-start;
+  background: rgba(0, 0, 0, 0.78);
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 0.62rem;
+  font-weight: bold;
+  color: var(--accent-cyan);
+  pointer-events: auto !important;
+}
+
+.chat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  position: relative;
+  z-index: 370;
+  flex-shrink: 0;
+}
+
+.chat-translate-btn {
+  background: rgba(37, 244, 238, 0.18);
+  border: 1px solid rgba(37, 244, 238, 0.45);
+  color: var(--accent-cyan);
+  padding: 7px 9px;
+  border-radius: 16px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  pointer-events: auto !important;
+  flex-shrink: 0;
+}
+
+.chat-input-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.chat-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 7px 34px 7px 11px;
+  border-radius: 16px;
+  color: white;
+  font-size: 0.74rem;
+  outline: none;
+  pointer-events: auto !important;
+}
+
+.emoji-picker-toggle {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+  z-index: 380;
+  pointer-events: auto !important;
+}
+
+.emoji-drawer {
+  display: none;
+  position: absolute;
+  bottom: 42px;
+  right: 0;
+  background: rgba(24, 24, 27, 0.98);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 10px;
+  width: 310px;
+  max-height: 220px;
+  overflow-y: auto;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  z-index: 390;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.9);
+  pointer-events: auto !important;
+}
+.emoji-drawer.active { display: grid !important; }
+
+.emoji-item {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  padding: 5px 7px;
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emoji-item:hover {
+  background: rgba(254, 44, 85, 0.25);
+}
+
+.chat-send-btn {
+  background: var(--accent-pink);
+  color: white;
+  border: none;
+  padding: 7px 13px;
+  border-radius: 16px;
+  font-weight: bold;
+  font-size: 0.72rem;
+  cursor: pointer;
+  white-space: nowrap;
+  pointer-events: auto !important;
+  flex-shrink: 0;
+}
+
+.bottom-nav {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  right: 8px;
+  height: 52px;
+  background: rgba(10, 10, 12, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  justify-items: center;
+  z-index: 500;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
+  pointer-events: auto !important;
+}
+
+.nav-item {
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  font-size: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto !important;
+}
+
+.nav-item.active { color: white; font-weight: bold; }
+
+.btn-plus-tiktok {
+  width: 38px;
+  height: 26px;
+  background: #fff;
+  border-radius: 6px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  border: none;
+  pointer-events: auto !important;
+}
+
+.btn-plus-tiktok::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  width: 38px;
+  height: 26px;
+  background: var(--accent-cyan);
+  border-radius: 6px;
+  z-index: -1;
+}
+
+.btn-plus-tiktok::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  width: 38px;
+  height: 26px;
+  background: var(--accent-pink);
+  border-radius: 6px;
+  z-index: -2;
+}
+
+.btn-plus-icon { color: #000; font-weight: 900; font-size: 1.05rem; }
+
+.tiktok-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 99999 !important;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: auto !important;
+}
+.tiktok-modal.active { display: flex !important; }
+
+.modal-body-container {
+  width: 100%;
+  max-width: 480px;
+  background: #18181b;
+  color: #fff;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-height: 85vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 100000 !important;
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.8);
+}
+
+#global-modal-messages-list {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  min-height: 120px;
+  max-height: 45vh;
+  pointer-events: auto !important;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: 0.95rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #27272a;
+}
+.modal-close {
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  pointer-events: auto !important;
+  z-index: 100002 !important;
+}
+
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 0.8rem;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+  z-index: 100002 !important;
+}
+.btn-primary { background: var(--accent-pink); color: white; }
+.btn-secondary { background: #27272a; color: white; }
+.btn-danger { background: #ef4444; color: white; }
+.input-field {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #3f3f46;
+  background: #09090b;
+  color: white;
+  font-size: 0.8rem;
+  pointer-events: auto !important;
+  outline: none;
+}
+
+.gift-categories-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.gift-categories-bar::-webkit-scrollbar { display: none; }
+
+.gift-cat-pill {
+  background: #27272a;
+  color: #d4d4d8;
+  border: 1px solid #3f3f46;
+  padding: 5px 10px;
+  border-radius: 14px;
+  font-size: 0.66rem;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gift-cat-pill.active {
+  background: var(--accent-pink);
+  color: #fff;
+  border-color: var(--accent-pink);
+}
+
+.free-gifts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.free-gift-card {
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: auto !important;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.free-gift-card:active {
+  transform: scale(0.97);
+  border-color: var(--accent-cyan);
+}
+
+.free-gift-icon { font-size: 1.4rem; }
+.free-gift-name { font-size: 0.75rem; font-weight: bold; color: #fff; }
+.free-gift-tag { font-size: 0.62rem; color: var(--accent-green); font-weight: bold; }
+
+#effect-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 95000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.45s ease;
+  opacity: 0;
+}
+</style>
+</head>
+<body>
+
+<div id="effect-overlay"></div>
+
+<div class="app-viewport">
+  <div class="top-overlay">
+    <div class="left-header-group">
+      <button type="button" class="back-nav-btn" onclick="handleBackNavigation()">◄ Back</button>
+      <div class="avatar-ring-container" onclick="openTikTokModal('profile-modal')" title="Profile">
+        <div class="avatar-ring-img" id="top-left-avatar-display">👤</div>
+        <div class="online-dot-badge" id="my-online-dot"></div>
+      </div>
+      <div class="brand-logo">⚡ VibePulse <span class="brand-badge">LIVE</span></div>
+    </div>
+
+    <div class="center-header-group">
+      <button type="button" class="menu-dropdown-btn" onclick="toggleFeatureMenu()">⚡ Menu</button>
+    </div>
+
+    <div class="right-header-group">
+      <div class="active-users-pill" onclick="openGlobalChatTab()">🟢 <span id="top-hud-count">0</span></div>
+    </div>
+  </div>
+
+  <button type="button" class="lowered-comment-btn" id="lowered-comment-trigger" onclick="openTopCommentsModal()" title="Open Comments">💬 Comments</button>
+
+  <div class="feature-menu-panel" id="feature-dropdown-menu">
+    <button type="button" class="menu-item-btn" onclick="openGlobalChatTab(); toggleFeatureMenu();">💬 Global Lounge Chat Tab</button>
+    <button type="button" class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
+    <button type="button" class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
+    <button type="button" class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
+    <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🎁 Free Roses, Coins &amp; Gifts (<span id="menu-rose-count">0</span>)</button>
+    <button type="button" class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
+    <button type="button" class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
+
+    <div class="menu-radio-section">
+      <div style="font-size:0.7rem; font-weight:bold; color:var(--accent-cyan);">📻 LAUNCHcast / Online Radio</div>
+      <select class="radio-select-menu" id="radio-station-select" onchange="changeRadioStation(this.value)">
+        <option value="lofi">🎧 Chill &amp; Groove Salad Live</option>
+        <option value="retro90s">📻 80s &amp; 90s Retro Hits Live</option>
+        <option value="hiphop">🎤 Beats &amp; Urban Flow Live</option>
+        <option value="rnb">🎶 Soul &amp; Vocal Chill Live</option>
+        <option value="jazz">🎷 Global &amp; Jazz Mix Live</option>
+        <option value="synthwave">⚡ Electronic &amp; Space Live</option>
+        <option value="lounge">🍸 Lounge &amp; Downtempo Live</option>
+        <option value="acoustic">🎸 Mellow &amp; Acoustic Live</option>
+      </select>
+      <div id="radio-status-display" style="font-size:0.62rem; color:#a1a1aa;">Ready — Select or press Play</div>
+      <div class="radio-controls-row">
+        <button type="button" class="radio-control-btn" id="radio-play-btn" onclick="toggleRadio()">▶ Play</button>
+        <button type="button" class="radio-control-btn" onclick="playRadioPreset(document.getElementById('radio-station-select').value, (activeRadioUrlIndex + 1))">⟳ Relay</button>
+        <button type="button" class="radio-control-btn" onclick="stopRadio()">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="radio-audio" preload="none"></audio>
+
+  <div class="left-side-floating-controls">
+    <button type="button" class="floating-side-icon-btn" onclick="triggerLoveReaction()" title="Love ❤️">❤️<span class="count-badge" id="left-love-counter-display">0</span></button>
+
+    <div class="laugh-hub-wrapper">
+      <button type="button" class="floating-side-icon-btn" onclick="toggleLaughPopout()" title="Scary Echo Laughs & Voices 😂">😂</button>
+      <div class="laugh-popout-panel" id="laugh-popout-menu" aria-label="Scary Echo Laughter & Voices">
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😂', 'hahaaha')">😂 <span>hahaaha</span></button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤣', 'hahaha')">🤣 <span>hahaha</span></button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('👻', 'who_are_you')">👻 <span>who are you</span></button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😱', 'woooow')">😱 <span>woooow</span></button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('🤔', 'mmmh')">🤔 <span>mmmh</span></button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('😈', 'hehehe')">😈 <span>hehehe</span></button>
+        <button type="button" class="laugh-option-btn" onclick="selectLaughFromHub('👁️', 'i_see_you')">👁️ <span>i see you</span></button>
+      </div>
+    </div>
+
+    <button type="button" class="floating-side-icon-btn" onclick="openDuetModal()" title="Duet 👥">👥</button>
+  </div>
+
+  <div class="media-container" id="preview-area">
+    <div class="video-feed-container" id="ugc-video-feed">
+      <div style="display:flex; justify-content:center; align-items:center; height:100%; color:#a1a1aa; font-size:0.85rem;">Loading Community Videos...</div>
+    </div>
+  </div>
+
+  <div class="bottom-overlay">
+    <div class="chat-header-row">
+      <div class="active-room-tag" id="current-room-label" onclick="openGlobalChatTab()" style="cursor:pointer;">Chat Tab: Global Lounge Live 🟢</div>
+      <div class="chat-scroll-controls" aria-label="Scroll Global Lounge Chat">
+        <button type="button" class="chat-scroll-btn" id="chat-scroll-up-btn" onclick="scrollLoungeChat('up')" title="Scroll Chat Up">▲</button>
+        <button type="button" class="chat-scroll-btn" id="chat-scroll-down-btn" onclick="scrollLoungeChat('down')" title="Scroll Chat Down">▼</button>
+      </div>
+    </div>
+
+    <div class="chat-feed" id="chat-messages-container">
+      <div class="chat-bubble">🟢 <b>System:</b> Swipe up/down to watch videos, tap avatars to view channels!</div>
+    </div>
+
+    <form class="chat-input-row" onsubmit="sendChatMessage(); return false;">
+      <button type="button" class="chat-translate-btn" onclick="openVoiceTranslatorModal()" title="Voice & Text Translator">🎤 Translate</button>
+
+      <div class="chat-input-wrapper">
+        <input type="text" class="chat-input" id="chat-box" placeholder="Say something in Global Lounge..." autocomplete="off">
+        <button type="button" class="emoji-picker-toggle" onclick="toggleEmojiDrawer()">😊</button>
+        <div class="emoji-drawer" id="emoji-popup-drawer">
+          <button type="button" class="emoji-item" onclick="insertEmoji('😀')">😀 grin</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('😍')">😍 love</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('🔥')">🔥 fire</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('❤️')">❤️ heart</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('🌹')">🌹 rose</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('🚀')">🚀 rocket</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('🎉')">🎉 party</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('😂', 'hahaaha')">😂 hahaaha</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('🤣', 'hahaha')">🤣 hahaha</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('👻', 'who_are_you')">👻 who are you</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('😱', 'woooow')">😱 woooow</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('🤔', 'mmmh')">🤔 mmmh</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('😈', 'hehehe')">😈 hehehe</button>
+          <button type="button" class="emoji-item" onclick="playLaughAndInsert('👁️', 'i_see_you')">👁️ i see you</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('🎶')">🎶 music</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('✨')">✨ sparkle</button>
+        </div>
+      </div>
+      <button type="submit" class="chat-send-btn">Send</button>
+    </form>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" onclick="switchTab('feed')">🏠<span>Home</span></button>
+    <button type="button" class="nav-item" onclick="openFreeGiftsModal()">🎁<span>Gifts</span></button>
+    <button type="button" class="btn-plus-tiktok" onclick="openTikTokModal('plus-modal')" aria-label="Create Content"><span class="btn-plus-icon">+</span></button>
+    <button type="button" class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
+    <button type="button" class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- Free Friendly Roses, Coins & Gifts Modal -->
+<div class="tiktok-modal" id="free-gifts-modal" onclick="if(event.target === this) closeTikTokModal('free-gifts-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>🎁 Free Friendly Roses, Coins &amp; Gifts</span>
+      <span class="modal-close" onclick="closeTikTokModal('free-gifts-modal')">✕</span>
+    </div>
+    <p style="font-size:0.72rem; color:#a1a1aa;">100% free fun chat &amp; stream gifts with sound effects—no real money or cash-out.</p>
+    <div class="gift-categories-bar">
+      <button type="button" class="gift-cat-pill active" onclick="filterGiftCategory('all', this)">All</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('roses', this)">🌹 Roses</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('coins', this)">🪙 Coins</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('animals', this)">🐾 Animals &amp; Birds</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('rides', this)">🚗 Cars &amp; Jets</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('villas', this)">🏡 Villas</button>
+    </div>
+    <div class="free-gifts-grid" id="free-gifts-picker-grid"></div>
+    <button type="button" class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹', 'rose'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Free Rose</button>
+  </div>
+</div>
+
+<!-- Account Create / Sign In Modal -->
+<div class="tiktok-modal" id="auth-account-modal" onclick="if(event.target === this) closeTikTokModal('auth-account-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>🔑 Create Account or Sign In</span>
+      <span class="modal-close" onclick="closeTikTokModal('auth-account-modal')">✕</span>
+    </div>
+    <input type="text" class="input-field" id="auth-username-input" placeholder="Creator Handle / Display Name (e.g., MrSledge)">
+    <input type="email" class="input-field" id="auth-email-input" placeholder="Email Address">
+    <input type="password" class="input-field" id="auth-password-input" placeholder="Password (6+ characters)">
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitCreateAccount()">✨ Create Account</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="submitEmailSignIn()">🔓 Sign In</button>
+    </div>
+    <button type="button" class="btn btn-secondary" onclick="submitQuickCreatorLogin()">⚡ Quick Creator Sign-In</button>
+  </div>
+</div>
+
+<!-- Create Content Modal -->
+<div class="tiktok-modal" id="plus-modal" onclick="if(event.target === this) closeTikTokModal('plus-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>🎥 Create &amp; Post Content</span><span class="modal-close" onclick="closeTikTokModal('plus-modal')">✕</span></div>
+    <button type="button" class="btn btn-primary" onclick="openUploadVideoModal()">📤 Upload Video with Title &amp; Description</button>
+    <button type="button" class="btn btn-secondary" onclick="openHighlightStoryModal()">✨ Add Highlight Story</button>
+    <button type="button" class="btn btn-secondary" onclick="startLiveCamera()">🔴 Go Live &amp; PK Battle</button>
+  </div>
+</div>
+
+<!-- PK Battle Invitation & Matchmaking Modal -->
+<div class="tiktok-modal" id="pk-invite-modal" onclick="if(event.target === this) closeTikTokModal('pk-invite-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>⚔️ PK Battle Matchmaking &amp; Creator Lobby</span><span class="modal-close" onclick="closeTikTokModal('pk-invite-modal')">✕</span></div>
+    <p style="font-size:0.75rem; color:#a1a1aa;">Online creators active in the last 2 minutes:</p>
+    <div id="online-creators-pk-list" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; background:#09090b; padding:8px; border-radius:8px;">
+      <div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">Searching for online creators...</div>
+    </div>
+    <button type="button" class="btn btn-secondary" onclick="closeTikTokModal('pk-invite-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Incoming PK Invitation Alert Modal -->
+<div class="tiktok-modal" id="pk-incoming-modal" onclick="if(event.target === this) closeTikTokModal('pk-incoming-modal')">
+  <div class="modal-body-container" style="text-align:center;">
+    <div class="modal-header"><span>⚔️ Incoming PK Battle Challenge!</span><span class="modal-close" onclick="closeTikTokModal('pk-incoming-modal')">✕</span></div>
+    <div style="font-size:1.1rem; font-weight:bold; color:var(--accent-pink); margin:10px 0;" id="incoming-challenger-name">@Creator</div>
+    <p style="font-size:0.78rem; color:#a1a1aa;">Has challenged you to a live 1v1 PK Battle! Accept to stream side-by-side.</p>
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button type="button" class="btn btn-primary" style="flex:1; background:var(--accent-green);" onclick="acceptPkBattleInvitation()">✅ Accept &amp; Go Live</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="declinePkBattleInvitation()">❌ Decline</button>
+    </div>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="highlight-story-modal" onclick="if(event.target === this) closeTikTokModal('highlight-story-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>✨ Add Channel Highlight Story</span><span class="modal-close" onclick="closeTikTokModal('highlight-story-modal')">✕</span></div>
+    <input type="file" id="story-file-input" class="input-field" accept="video/*,image/*">
+    <input type="text" id="story-title-input" class="input-field" placeholder="Story Title (e.g., Behind the Scenes 🎬)">
+    <button type="button" class="btn btn-primary" onclick="publishHighlightStory()">🚀 Publish Story</button>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="upload-video-modal" onclick="if(event.target === this) closeTikTokModal('upload-video-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>📤 Share Video to Feed &amp; Channel</span><span class="modal-close" onclick="closeTikTokModal('upload-video-modal')">✕</span></div>
+    <input type="file" id="upload-file-input" class="input-field" accept="video/*">
+    <input type="text" id="upload-title-input" class="input-field" placeholder="Video Title (e.g., Amazing Sunset 🌅)">
+    <textarea id="upload-caption-input" class="input-field" rows="2" placeholder="Video Description / Caption... #VibePulse"></textarea>
+    <button type="button" class="btn btn-primary" id="publish-video-btn" onclick="publishUgcVideoPost()">🚀 Post Video to Feed</button>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="comments-modal" onclick="if(event.target === this) closeTikTokModal('comments-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>💬 Video Comments</span><span class="modal-close" onclick="closeTikTokModal('comments-modal')">✕</span></div>
+    <div id="video-comments-list" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto; background:#09090b; padding:8px; border-radius:8px;"></div>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="video-comment-input" class="input-field" placeholder="Add a comment...">
+      <button type="button" class="btn btn-primary" onclick="submitVideoComment()">Post</button>
+    </div>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="share-modal" onclick="if(event.target === this) closeTikTokModal('share-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>🔗 Share, Repost or Download</span><span class="modal-close" onclick="closeTikTokModal('share-modal')">✕</span></div>
+    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px;">
+      <button type="button" class="btn btn-primary" onclick="repostCurrentVideo(currentShareUrl, 'Shared Clip')">🔄 Repost to Feed</button>
+      <button type="button" class="btn btn-secondary" onclick="shareToPlatform('facebook')">📘 Facebook</button>
+      <button type="button" class="btn btn-secondary" onclick="shareToPlatform('twitter')">🐦 X / Twitter</button>
+      <button type="button" class="btn btn-secondary" onclick="shareToPlatform('whatsapp')">💬 WhatsApp</button>
+      <button type="button" class="btn btn-secondary" onclick="shareToPlatform('copy')">📋 Copy Link</button>
+    </div>
+    <a id="download-video-anchor" class="btn btn-secondary" style="text-align:center; text-decoration:none;" download="vibepulse_video.mp4">📥 Download Video</a>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="duet-modal" onclick="if(event.target === this) closeTikTokModal('duet-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>👥 Record Duet</span><span class="modal-close" onclick="closeTikTokModal('duet-modal')">✕</span></div>
+    <div style="width:100%; height:180px; background:#000; border-radius:8px; overflow:hidden;">
+      <video id="duet-preview-cam" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="publishDuetPost()">🚀 Publish Duet</button>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="voice-translator-modal" onclick="if(event.target === this) closeTikTokModal('voice-translator-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>🌐 Multi-Language Voice &amp; Chat Translator</span><span class="modal-close" onclick="closeTikTokModal('voice-translator-modal')">✕</span></div>
+    <label style="font-size:0.75rem; color:var(--accent-cyan); font-weight:bold;">Select Target Language:</label>
+    <select id="target-lang-select" class="input-field" style="padding:6px; font-size:0.8rem;" onchange="updateLiveTranslationPreview()">
+      <option value="vi">Vietnamese 🇻🇳</option>
+      <option value="en">English 🇬🇧</option>
+      <option value="es">Spanish 🇪🇸</option>
+      <option value="fr">French 🇫🇷</option>
+      <option value="zh">Chinese 🇨🇳</option>
+      <option value="ja">Japanese 🇯🇵</option>
+      <option value="ko">Korean 🇰🇷</option>
+    </select>
+    <textarea id="translator-input-text" class="input-field" rows="2" placeholder="Type text to translate..." oninput="updateLiveTranslationPreview()">Hello</textarea>
+    <div id="translator-output-preview" style="background:#09090b; border:1px solid #3f3f46; padding:8px; border-radius:8px; font-size:0.8rem; color:#25f4ee;">Xin chào</div>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn btn-secondary" style="flex:1;" id="mic-record-action-btn" onclick="toggleInteractiveMicRecording()">🎙️ Record Speech</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitVoiceTranslation()">🚀 Insert into Chat</button>
+    </div>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="global-chat-modal" onclick="if(event.target === this) closeTikTokModal('global-chat-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>💬 Global Lounge Live Chat Tab</span>
+      <span class="modal-close" onclick="closeTikTokModal('global-chat-modal')">✕</span>
+    </div>
+    <p style="font-size:0.75rem; color:#a1a1aa;">Swipe up/down or use ▲/▼ to scroll messages. Tap any avatar to open their channel, follow, or call:</p>
+    <div id="global-modal-messages-list" style="display:flex; flex-direction:column; gap:6px; background:#09090b; padding:8px; border-radius:8px;"></div>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="global-modal-chat-input" class="input-field" placeholder="Say hello to everyone..." onkeydown="if(event.key==='Enter') sendModalChatMessage()">
+      <button type="button" class="btn btn-primary" onclick="sendModalChatMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="video-call-modal" onclick="if(event.target === this) closeTikTokModal('video-call-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>📞 P2P Voice &amp; Video Call</span><span class="modal-close" onclick="closeTikTokModal('video-call-modal')">✕</span></div>
+    <div style="width:100%; height:200px; background:#000; border-radius:8px; overflow:hidden; position:relative; display:grid; grid-template-columns:1fr 1fr; gap:2px;">
+      <video id="p2p-call-video-preview" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
+      <video id="p2p-remote-video-preview" autoplay playsinline style="width:100%; height:100%; object-fit:cover; background:#111;"></video>
+      <div id="call-status-badge" style="position:absolute; bottom:10px; left:10px; background:rgba(0,0,0,0.7); padding:4px 8px; border-radius:6px; font-size:0.7rem; color:var(--accent-green);">🟢 Local Camera Ready</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-secondary" style="flex:1;" id="call-mute-btn" onclick="toggleCallMute()">🎤 Mute</button>
+      <button type="button" class="btn btn-secondary" style="flex:1;" id="call-video-btn" onclick="toggleCallVideo()">📷 Video</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="endCallSession()">📞 End Call</button>
+    </div>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="visited-user-profile-modal" onclick="if(event.target === this) closeTikTokModal('visited-user-profile-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span id="visited-profile-title">👤 Creator Channel</span><span class="modal-close" onclick="closeTikTokModal('visited-user-profile-modal')">✕</span></div>
+    <div style="background:#09090b; padding:12px; border-radius:10px; text-align:center;">
+      <div class="avatar-ring-container" style="width:68px; height:68px; margin:0 auto 8px auto;">
+        <div class="avatar-ring-img" id="visited-avatar-display">👤</div>
+      </div>
+      <strong style="color:#fff; font-size:1.05rem;" id="visited-name-display">Creator</strong>
+      <div style="font-size:0.72rem; color:var(--accent-cyan);" id="visited-region-display">Vietnam 🇻🇳</div>
+
+      <div style="display: flex; justify-content: center; gap: 16px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-following">94</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-followers">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Followers</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="visited-stat-visitors">1</div><div style="font-size: 0.62rem; color: #a1a1aa;">Visitors 👁️</div></div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🎁 Free Gifts</button>
+        <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="startP2pCallWithUser(currentVisitedUser.uid, currentVisitedUser.name)">📞 Call</button>
+      </div>
+    </div>
+    <div style="border-top:1px solid #27272a; padding-top:8px;">
+      <div style="font-size:0.78rem; color:var(--accent-cyan); font-weight:bold; margin-bottom:6px;">📺 Posted Channel Videos</div>
+      <div id="visited-user-videos-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; max-height:180px; overflow-y:auto; background:#000; padding:6px; border-radius:8px;">
+        <div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Loading channel videos...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tiktok-modal" id="profile-modal" onclick="if(event.target === this) closeTikTokModal('profile-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header"><span>👤 Creator Profile Dashboard &amp; Channel</span><span class="modal-close" onclick="closeTikTokModal('profile-modal')">✕</span></div>
+
+    <div style="background:#09090b; padding:12px; border-radius:10px; text-align:center;">
+      <div class="avatar-ring-container" style="width:68px; height:68px; margin:0 auto; cursor:pointer;" onclick="document.getElementById('profile-avatar-file').click()" title="Change Avatar">
+        <div class="avatar-ring-img" id="my-profile-avatar-display">👤</div>
+      </div>
+      <input type="file" id="profile-avatar-file" style="display:none;" accept="image/*" onchange="uploadProfileAvatar(this)">
+      <div style="font-size:0.68rem; color:var(--accent-cyan); margin-top:6px;">Tap avatar to upload photo</div>
+      <strong style="color:#fff; font-size:1.05rem; display:block; margin-top:2px;" id="profile-card-name">Guest</strong>
+      <div style="font-size:0.72rem; color:#a1a1aa;" id="profile-card-uid">ID: -</div>
+
+      <div style="display: flex; justify-content: center; gap: 14px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-following">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-visitors">1</div><div style="font-size: 0.62rem; color: #a1a1aa;">Visitors 👁️</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Free Gifts 🎁</div></div>
+      </div>
+    </div>
+
+    <div style="border-top: 1px solid #27272a; padding-top: 8px;">
+      <div style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: bold; margin-bottom: 6px;">📺 My Channel Videos (100+ Capacity Scrollable)</div>
+      <div id="my-channel-videos-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 220px; overflow-y: auto; background: #000; padding: 6px; border-radius: 8px;">
+        <div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Loading your channel videos...</div>
+      </div>
+    </div>
+
+    <input type="text" class="input-field" id="edit-name" placeholder="Display Name">
+    <input type="text" class="input-field" id="edit-bio" placeholder="Bio / Status">
+    <input type="text" class="input-field" id="edit-region" placeholder="Region / Country (e.g., Vietnam)">
+    <input type="number" class="input-field" id="edit-age" placeholder="Age (e.g., 25)">
+    <button type="button" class="btn btn-primary" onclick="saveProfileDetails()">Save Profile Dashboard</button>
+    <button type="button" class="btn btn-secondary" onclick="toggleThemeMode()">🌓 Toggle Dark / Light Theme</button>
+
+    <div style="border-top: 1px solid #27272a; padding-top: 10px; display: flex; gap: 8px;">
+      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="handleUserSignIn()">🔑 Create / Sign In</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="handleUserSignOut()">🚪 Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const APP_BASE_PATH = "/Vibepulsepro";
+const APP_ORIGIN_URL = "https://sledgemusicchannel-crypto.github.io/Vibepulsepro/";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB6Ikc36xV6Mh74kx6JYtyZVgcF0Hne6Qc",
+  authDomain: "vibepulse-21950.firebaseapp.com",
+  projectId: "vibepulse-21950",
+  storageBucket: "vibepulse-21950.firebasestorage.app",
+  messagingSenderId: "845177411967",
+  appId: "1:845177411967:web:cc46d730fdd6b161a5224a"
+};
+
+const CLOUDINARY_CONFIG = {
+  cloudName: "jpoe3ivs",
+  unsignedUploadPreset: "vibepulse_video_upload"
+};
+
+const rtcConfig = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ]
+};
+
+const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+
+let auth = null, db = null, storage = null, currentUser = null;
+let chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null, callInviteUnsubscribe = null, feedUnsubscribe = null, channelVideosUnsubscribe = null, hudUsersUnsubscribe = null;
+let activeCommentVideoId = null, currentActivePostId = null, currentShareUrl = "";
+let currentLoveCount = 0;
+let currentRoseCount = 0;
+let myVisitorsCount = 1;
+let myAvatarPhotoUrl = "";
+let currentVisitedUser = { name: "Creator", avatar: "", uid: "", visitors: 1 };
+let activeIncomingPkInviteId = null;
+let selectedGiftCategory = 'all';
+let radioSynthTimer = null;
+let radioFailoverTimer = null;
+let radioSessionId = 0;
+let presenceTimer = null;
+let localMediaStream = null;
+let peerConnection = null;
+let activeSignalDocId = null;
+let activeSignalUnsubscribe = null;
+let isCallMuted = false;
+let isCallVideoOff = false;
+let isPkActive = false;
+let sharedAudioCtx = null;
+let jukeboxLoopEnabled = false;
+let jukeboxHistory = [];
+let isExplicitlySignedOut = false;
+const renderedChatKeys = new Set();
+
+const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
+
+const freeFriendlyGifts = [
+  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', cat: 'roses', vibe: 'Friendly Rose', sound: 'rose' },
+  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', cat: 'roses', vibe: 'Sweet Vibe', sound: 'blossom' },
+  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', cat: 'roses', vibe: 'Good Energy', sound: 'cheer' },
+  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', cat: 'roses', vibe: 'Warm Hug', sound: 'hug' },
+  { id: 'gold_coins', name: 'Fun Coin Pack', icon: '🪙', cat: 'coins', vibe: 'Free Coins', sound: 'coin' },
+  { id: 'money_bag', name: 'Joy Sack', icon: '💰', cat: 'coins', vibe: 'Play Money', sound: 'jackpot' },
+  { id: 'lucky_panda', name: 'Lucky Panda', icon: '🐼', cat: 'animals', vibe: 'Cute Animal', sound: 'panda' },
+  { id: 'golden_eagle', name: 'Sky Eagle', icon: '🦅', cat: 'animals', vibe: 'Cool Bird', sound: 'eagle' },
+  { id: 'tropical_parrot', name: 'Tropical Bird', icon: '🦜', cat: 'animals', vibe: 'Island Bird', sound: 'parrot' },
+  { id: 'fox_pal', name: 'Foxy Buddy', icon: '🦊', cat: 'animals', vibe: 'Fun Animal', sound: 'fox' },
+  { id: 'sports_car', name: 'Turbo Car', icon: '🏎️', cat: 'rides', vibe: 'Fast Ride', sound: 'car' },
+  { id: 'private_jet', name: 'Sky Jet', icon: '✈️', cat: 'rides', vibe: 'First Class', sound: 'jet' },
+  { id: 'dream_villa', name: 'Sunset Villa', icon: '🏡', cat: 'villas', vibe: 'Dream Home', sound: 'villa' },
+  { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Getaway', sound: 'island' }
+];
+
+const radioStationPresets = {
+  lofi: {
+    label: "Chill & Groove Salad",
+    urls: [
+      "https://ice4.somafm.com/groovesalad-128-mp3",
+      "https://ice6.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mellow-192"
+    ],
+    notes: [220.00, 261.63, 329.63, 392.00],
+    wave: "sine"
+  },
+  retro90s: {
+    label: "80s & 90s Retro Hits",
+    urls: [
+      "https://ice2.somafm.com/u80s-128-mp3",
+      "https://ice4.somafm.com/u80s-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [261.63, 329.63, 392.00, 523.25],
+    wave: "triangle"
+  },
+  hiphop: {
+    label: "Beats & Urban Flow",
+    urls: [
+      "https://ice2.somafm.com/fluid-128-mp3",
+      "https://ice4.somafm.com/dubstep-128-aac",
+      "https://ice2.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [110.00, 146.83, 164.81, 220.00],
+    wave: "triangle"
+  },
+  rnb: {
+    label: "Soul & Vocal Chill",
+    urls: [
+      "https://ice2.somafm.com/soul-128-mp3",
+      "https://ice2.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mellow-192"
+    ],
+    notes: [196.00, 246.94, 293.66, 369.99],
+    wave: "sine"
+  },
+  jazz: {
+    label: "Global & Jazz Mix",
+    urls: [
+      "https://ice2.somafm.com/sonicuniverse-128-mp3",
+      "https://ice4.somafm.com/sonicuniverse-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [220.00, 277.18, 329.63, 415.30],
+    wave: "sine"
+  },
+  synthwave: {
+    label: "Electronic & Space",
+    urls: [
+      "https://ice2.somafm.com/spacestation-128-mp3",
+      "https://ice6.somafm.com/synphaera-256-mp3",
+      "https://ice2.somafm.com/dronezone-256-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [146.83, 220.00, 293.66, 440.00],
+    wave: "sawtooth"
+  },
+  lounge: {
+    label: "Lounge & Downtempo",
+    urls: [
+      "https://ice1.somafm.com/secretagent-128-mp3",
+      "https://ice2.somafm.com/secretagent-128-mp3",
+      "https://ice1.somafm.com/groovesalad-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [196.00, 246.94, 293.66, 392.00],
+    wave: "triangle"
+  },
+  acoustic: {
+    label: "Mellow & Acoustic",
+    urls: [
+      "https://stream.radioparadise.com/mellow-192",
+      "https://stream.radioparadise.com/mp3-192",
+      "https://ice2.somafm.com/folkfwd-128-aac",
+      "https://ice2.somafm.com/groovesalad-128-mp3"
+    ],
+    notes: [349.23, 440.00, 523.25, 587.33],
+    wave: "sine"
+  }
+};
+
+const scaryEchoMeta = {
+  hahaaha: { phrase: "hahaaha", spoken: "Ha ha ha ha ha!", baseFreq: 215, pitchDrop: 0.76, repeats: 5, stepMs: 145 },
+  hahaha: { phrase: "hahaha", spoken: "Ha ha ha ha!", baseFreq: 255, pitchDrop: 0.72, repeats: 6, stepMs: 120 },
+  who_are_you: { phrase: "who are you", spoken: "Who are you?", baseFreq: 135, pitchDrop: 0.85, repeats: 3, stepMs: 260 },
+  woooow: { phrase: "woooow", spoken: "Wooooow...", baseFreq: 175, pitchDrop: 0.68, repeats: 3, stepMs: 240 },
+  mmmh: { phrase: "mmmh", spoken: "Mmmmmh...", baseFreq: 105, pitchDrop: 0.88, repeats: 3, stepMs: 280 },
+  hehehe: { phrase: "hehehe", spoken: "He he he he!", baseFreq: 290, pitchDrop: 0.78, repeats: 5, stepMs: 130 },
+  i_see_you: { phrase: "i see you", spoken: "I see you.", baseFreq: 120, pitchDrop: 0.82, repeats: 3, stepMs: 250 }
+};
+
+const jukeboxQuickPicks = [
+  { label: "🎧 Lo-Fi Beats", url: "https://www.youtube.com/watch?v=jfKfPfyJRdk" },
+  { label: "🔥 Hip-Hop Instrumental", url: "https://www.youtube.com/watch?v=5qap5aO4i9A" },
+  { label: "🌊 Chill Synth", url: "https://www.youtube.com/watch?v=4xDzrJKXOOY" }
+];
+
+let activeRadioPresetKey = "lofi";
+let activeRadioUrlIndex = 0;
+
+function getAudioContext() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function playToneSequence(notes, options = {}) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const type = options.type || 'sine';
+  const duration = options.duration || 0.14;
+  const gap = options.gap || 0.11;
+  const volume = options.volume || 0.16;
+
+  notes.forEach((freq, idx) => {
+    setTimeout(() => {
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }, idx * gap * 1000);
+  });
+}
+
+function speakEchoPhrase(spokenText, pitch = 0.58, rate = 0.78) {
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(spokenText);
+      utter.pitch = pitch;
+      utter.rate = rate;
+      utter.volume = 1.0;
+      window.speechSynthesis.speak(utter);
+
+      setTimeout(() => {
+        try {
+          const echoUtter = new SpeechSynthesisUtterance(spokenText);
+          echoUtter.pitch = Math.max(0.1, pitch * 0.82);
+          echoUtter.rate = Math.max(0.5, rate * 0.85);
+          echoUtter.volume = 0.45;
+          window.speechSynthesis.speak(echoUtter);
+        } catch (e) {}
+      }, 260);
+    }
+  } catch (e) {}
+}
+
+function playScaryEchoHumanSound(style = 'hahaaha') {
+  const meta = scaryEchoMeta[style] || scaryEchoMeta.hahaaha;
+  speakEchoPhrase(
+    meta.spoken,
+    style === 'woooow' ? 0.45 : (style === 'mmmh' ? 0.25 : 0.55),
+    style === 'woooow' || style === 'mmmh' ? 0.65 : 0.85
+  );
+
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  let delayNode = null;
+  let feedbackGain = null;
+  let wetGain = null;
+  try {
+    delayNode = ctx.createDelay(1.0);
+    delayNode.delayTime.setValueAtTime(0.22, ctx.currentTime);
+    feedbackGain = ctx.createGain();
+    feedbackGain.gain.setValueAtTime(0.45, ctx.currentTime);
+    wetGain = ctx.createGain();
+    wetGain.gain.setValueAtTime(0.42, ctx.currentTime);
+
+    delayNode.connect(feedbackGain);
+    feedbackGain.connect(delayNode);
+    delayNode.connect(wetGain);
+    wetGain.connect(ctx.destination);
+  } catch (e) {}
+
+  for (let i = 0; i < meta.repeats; i++) {
+    setTimeout(() => {
+      try {
+        const now = ctx.currentTime;
+        const decayFactor = Math.pow(meta.pitchDrop, i);
+        const f0 = meta.baseFreq * decayFactor;
+
+        const voiceOsc = ctx.createOscillator();
+        const formantOsc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        voiceOsc.type = 'sawtooth';
+        formantOsc.type = 'triangle';
+
+        voiceOsc.frequency.setValueAtTime(f0, now);
+        voiceOsc.frequency.exponentialRampToValueAtTime(Math.max(55, f0 * 0.72), now + 0.18);
+
+        formantOsc.frequency.setValueAtTime(f0 * 2.35, now);
+        formantOsc.frequency.exponentialRampToValueAtTime(Math.max(110, f0 * 1.5), now + 0.18);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(style === 'mmmh' ? 320 : 680, now);
+        filter.Q.setValueAtTime(2.6, now);
+
+        const amp = Math.max(0.05, 0.22 * Math.pow(0.84, i));
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(amp, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+
+        voiceOsc.connect(filter);
+        formantOsc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        if (delayNode) gain.connect(delayNode);
+
+        voiceOsc.start(now);
+        formantOsc.start(now);
+        voiceOsc.stop(now + 0.24);
+        formantOsc.stop(now + 0.24);
+      } catch (e) {}
+    }, i * meta.stepMs);
+  }
+}
+
+function playGiftSound(soundKey = 'rose') {
+  const map = {
+    rose: { notes: [523.25, 659.25, 783.99], type: 'sine', duration: 0.18, gap: 0.11, volume: 0.18 },
+    blossom: { notes: [587.33, 740.00, 880.00], type: 'sine', duration: 0.16, gap: 0.1, volume: 0.17 },
+    cheer: { notes: [440.00, 554.37, 659.25, 880.00], type: 'triangle', duration: 0.15, gap: 0.09, volume: 0.18 },
+    hug: { notes: [392.00, 493.88, 587.33], type: 'sine', duration: 0.22, gap: 0.13, volume: 0.18 },
+    coin: { notes: [987.77, 1318.51], type: 'triangle', duration: 0.12, gap: 0.08, volume: 0.2 },
+    jackpot: { notes: [783.99, 987.77, 1174.66, 1567.98], type: 'triangle', duration: 0.14, gap: 0.08, volume: 0.22 },
+    panda: { notes: [293.66, 369.99, 440.00], type: 'triangle', duration: 0.16, gap: 0.12, volume: 0.18 },
+    eagle: { notes: [880.00, 1046.50, 783.99], type: 'sawtooth', duration: 0.16, gap: 0.1, volume: 0.12 },
+    parrot: { notes: [783.99, 987.77, 880.00, 1174.66], type: 'sine', duration: 0.1, gap: 0.08, volume: 0.18 },
+    fox: { notes: [493.88, 659.25, 587.33], type: 'triangle', duration: 0.12, gap: 0.09, volume: 0.18 },
+    car: { notes: [146.83, 196.00, 293.66, 392.00], type: 'sawtooth', duration: 0.15, gap: 0.08, volume: 0.13 },
+    jet: { notes: [220.00, 440.00, 880.00], type: 'sine', duration: 0.26, gap: 0.11, volume: 0.16 },
+    villa: { notes: [329.63, 493.88, 659.25, 824.07], type: 'sine', duration: 0.22, gap: 0.12, volume: 0.18 },
+    island: { notes: [440.00, 523.25, 659.25, 783.99], type: 'sine', duration: 0.2, gap: 0.12, volume: 0.18 }
+  };
+  const cfg = map[soundKey] || map.rose;
+  playToneSequence(cfg.notes, cfg);
+}
+
+function pauseAllFeedMedia() {
+  document.querySelectorAll('#ugc-video-feed video, #active-channel-player').forEach(vid => {
+    try {
+      vid.muted = true;
+      vid.pause();
+    } catch (e) {}
+  });
+}
+
+function safeStorageGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+
+function safeStorageSet(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+}
+
+function safeStorageRemove(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
+
+function getActiveUid() {
+  if (currentUser && currentUser.uid) return currentUser.uid;
+  if (isExplicitlySignedOut) return "";
+  return safeStorageGet('vibepulse_uid') || "";
+}
+
+function getActiveName() {
+  return safeStorageGet('vibepulse_name') || "Guest";
+}
+
+function hasActiveSession() {
+  return !isExplicitlySignedOut && Boolean(getActiveUid());
+}
+
+function getDocMillis(ts) {
+  if (!ts) return 0;
+  if (typeof ts.toMillis === 'function') return ts.toMillis();
+  if (typeof ts === 'number') return ts;
+  if (ts instanceof Date) return ts.getTime();
+  return 0;
+}
+
+function isUserRecentlyActive(userData) {
+  if (!userData || !userData.uid || userData.isOnline === false) return false;
+  const ms = getDocMillis(userData.lastActive);
+  return ms > 0 && (Date.now() - ms) <= ONLINE_WINDOW_MS;
+}
+
+function updateMyOnlineBadgeVisual(isOnline) {
+  const dot = document.getElementById('my-online-dot');
+  if (dot) {
+    dot.style.background = isOnline ? 'var(--accent-green)' : '#71717a';
+  }
+}
+
+function markPresenceOffline(targetUid) {
+  const uid = targetUid || getActiveUid();
+  updateMyOnlineBadgeVisual(false);
+  if (!db || !uid) return Promise.resolve();
+  return db.collection("users").doc(uid).set({
+    uid: uid,
+    isOnline: false,
+    lastActive: null
+  }, { merge: true }).catch(() => {});
+}
+
+function markPresenceOnline() {
+  const uid = getActiveUid();
+  if (!db || !uid || isExplicitlySignedOut || document.hidden || !navigator.onLine) {
+    updateMyOnlineBadgeVisual(false);
+    return Promise.resolve();
+  }
+  updateMyOnlineBadgeVisual(true);
+  return db.collection("users").doc(uid).set({
+    uid: uid,
+    isOnline: true,
+    lastActive: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).catch(() => {});
+}
+
+function loadPersistedCounters() {
+  const uid = getActiveUid() || "guest";
+  currentLoveCount = parseInt(safeStorageGet('vibepulse_loves_' + uid) || '0', 10) || 0;
+  currentRoseCount = parseInt(safeStorageGet('vibepulse_roses_' + uid) || '0', 10) || 0;
+  myVisitorsCount = parseInt(safeStorageGet('vibepulse_visitors_' + uid) || '1', 10) || 1;
+  myAvatarPhotoUrl = safeStorageGet('vibepulse_avatar') || "";
+}
+
+function renderCounters() {
+  const uid = getActiveUid() || "guest";
+  safeStorageSet('vibepulse_loves_' + uid, String(currentLoveCount));
+  safeStorageSet('vibepulse_roses_' + uid, String(currentRoseCount));
+  safeStorageSet('vibepulse_visitors_' + uid, String(myVisitorsCount));
+
+  const leftLove = document.getElementById('left-love-counter-display');
+  const menuRose = document.getElementById('menu-rose-count');
+  const profRose = document.getElementById('stat-roses');
+  const profVisitors = document.getElementById('stat-visitors');
+
+  if (leftLove) leftLove.innerText = String(currentLoveCount);
+  if (menuRose) menuRose.innerText = String(currentRoseCount);
+  if (profRose) profRose.innerText = String(currentRoseCount);
+  if (profVisitors) profVisitors.innerText = String(myVisitorsCount);
+}
+
+window.addEventListener('error', (event) => {
+  if (event && event.message && /Script error/i.test(event.message)) return;
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  if (event && typeof event.preventDefault === 'function') {
+    event.preventDefault();
+  }
+});
+
+window.addEventListener('offline', () => {
+  markPresenceOffline();
+  showOfflineFallbackScreen();
+});
+
+window.addEventListener('online', () => {
+  if (!isExplicitlySignedOut) {
+    syncUserProfileToDb();
+  }
+  loadUgcVideoFeed();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    markPresenceOffline();
+  } else if (!isExplicitlySignedOut && navigator.onLine) {
+    markPresenceOnline();
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  markPresenceOffline();
+});
+
+function showOfflineFallbackScreen() {
+  pauseAllFeedMedia();
+  const preview = document.getElementById('preview-area');
+  if (preview) {
+    preview.innerHTML = `
+      <div class="media-placeholder">
+        📡 <b>Connection Lost</b><br><br>
+        <span style="font-size:0.75rem; color:#a1a1aa;">Unable to connect to VibePulse servers. Please check your internet connection.</span><br><br>
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">🔄 Tap to Retry</button>
+      </div>
+    `;
+  }
+}
+
+function filterOffensiveWords(text) {
+  if (!text) return "";
+  let filtered = text;
+  offensiveWordsList.forEach(w => filtered = filtered.replace(new RegExp(w, "gi"), "****"));
+  return filtered;
+}
+
+function ensureDeviceUser() {
+  isExplicitlySignedOut = false;
+  let localId = safeStorageGet('vibepulse_uid');
+  if (!localId || !localId.startsWith('usr_')) {
+    localId = 'usr_' + Math.random().toString(36).substring(2, 9);
+  }
+  let localName = safeStorageGet('vibepulse_name');
+  if (!localName || localName === 'Guest') {
+    localName = 'User_' + localId.substring(4, 9);
+  }
+  safeStorageSet('vibepulse_uid', localId);
+  safeStorageSet('vibepulse_name', localName);
+  return { uid: localId, name: localName };
+}
+
+loadPersistedCounters();
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function isChatNearBottom(container, threshold = 48) {
+  if (!container) return true;
+  return (container.scrollHeight - container.clientHeight - container.scrollTop) <= threshold;
+}
+
+function scrollLoungeChat(direction) {
+  const container = document.getElementById('chat-messages-container');
+  const modalList = document.getElementById('global-modal-messages-list');
+  const isModalOpen = document.getElementById('global-chat-modal')?.classList.contains('active');
+  const target = (isModalOpen && modalList) ? modalList : container;
+  if (!target) return;
+
+  const step = Math.max(68, Math.round(target.clientHeight * 0.8));
+  if (direction === 'up') {
+    target.scrollTo({ top: Math.max(0, target.scrollTop - step), behavior: 'smooth' });
+  } else if (direction === 'down') {
+    target.scrollTo({ top: target.scrollTop + step, behavior: 'smooth' });
+  } else {
+    target.scrollTop = target.scrollHeight;
+  }
+}
+
+function attachChatScrollIsolation() {
+  const scrollTargets = [
+    document.getElementById('chat-messages-container'),
+    document.getElementById('global-modal-messages-list')
+  ].filter(Boolean);
+
+  scrollTargets.forEach((el) => {
+    if (el.dataset.scrollBound === '1') return;
+    el.dataset.scrollBound = '1';
+
+    el.addEventListener('wheel', (e) => {
+      const canScrollUp = el.scrollTop > 0;
+      const canScrollDown = (el.scrollTop + el.clientHeight) < (el.scrollHeight - 1);
+      if ((e.deltaY < 0 && canScrollUp) || (e.deltaY > 0 && canScrollDown)) {
+        e.stopPropagation();
+      }
+    }, { passive: true });
+
+    let startY = 0;
+    el.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        startY = e.touches[0].clientY;
+      }
+      e.stopPropagation();
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length === 0) return;
+      const currentY = e.touches[0].clientY;
+      const deltaY = startY - currentY;
+      const canScrollUp = el.scrollTop > 0;
+      const canScrollDown = (el.scrollTop + el.clientHeight) < (el.scrollHeight - 1);
+      if ((deltaY < 0 && canScrollUp) || (deltaY > 0 && canScrollDown)) {
+        e.stopPropagation();
+      }
+    }, { passive: true });
+  });
+}
+
+function appendChatBubble(sender, text, avatarUrl = "", senderUid = "", key = "", forceScrollBottom = false) {
+  const container = document.getElementById('chat-messages-container');
+  if (!container) return;
+  if (key && renderedChatKeys.has(key)) return;
+  if (key) renderedChatKeys.add(key);
+
+  const shouldStickBottom = forceScrollBottom || isChatNearBottom(container);
+
+  const safeSender = filterOffensiveWords(sender || 'User');
+  const safeText = filterOffensiveWords(text || '');
+  const initial = safeSender.charAt(0).toUpperCase() || 'U';
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble';
+  bubble.innerHTML = `
+    <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeHtml(safeSender)}', '${escapeHtml(avatarUrl)}', '${escapeHtml(senderUid)}')">
+      <div class="avatar-ring-img">
+        ${avatarUrl ? `<img src="${escapeHtml(avatarUrl)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(initial)}
+      </div>
+    </div>
+    <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeHtml(safeSender)}', '${escapeHtml(avatarUrl)}', '${escapeHtml(senderUid)}')">@${escapeHtml(safeSender)}:</b> ${escapeHtml(safeText)}</div>
+  `;
+  container.appendChild(bubble);
+  if (shouldStickBottom) {
+    container.scrollTop = container.scrollHeight;
+  }
+}
+
+function filterGiftCategory(category, btnEl) {
+  selectedGiftCategory = category;
+  document.querySelectorAll('.gift-cat-pill').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  renderFreeGiftsPicker();
+}
+
+function renderFreeGiftsPicker() {
+  const grid = document.getElementById('free-gifts-picker-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const items = selectedGiftCategory === 'all'
+    ? freeFriendlyGifts
+    : freeFriendlyGifts.filter(g => g.cat === selectedGiftCategory);
+
+  items.forEach(gift => {
+    const card = document.createElement('div');
+    card.className = 'free-gift-card';
+    card.onclick = () => {
+      sendFreeRose(gift.name, gift.icon, gift.sound);
+      closeTikTokModal('free-gifts-modal');
+    };
+    card.innerHTML = `
+      <div class="free-gift-icon">${gift.icon}</div>
+      <div class="free-gift-name">${gift.name}</div>
+      <div class="free-gift-tag">FREE 🔊 • ${gift.vibe}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openFreeGiftsModal() {
+  renderFreeGiftsPicker();
+  openTikTokModal('free-gifts-modal');
+}
+
+function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = "rose") {
+  currentRoseCount++;
+  renderCounters();
+  playGiftSound(soundKey);
+  triggerScreenEffect(giftIcon);
+  const targetName = (currentVisitedUser && currentVisitedUser.name) ? currentVisitedUser.name : "everyone";
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
+  const myName = getActiveName();
+  const msgText = `${giftIcon} sent a free ${giftName} to @${targetName}!`;
+
+  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
+
+  if (db) {
+    db.collection("users").doc(myUid).set({
+      uid: myUid,
+      isOnline: true,
+      rosesSent: firebase.firestore.FieldValue.increment(1),
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(() => {});
+
+    db.collection("global_lounge_messages").add({
+      sender: myName,
+      senderUid: myUid,
+      avatar: myAvatarPhotoUrl || "",
+      text: msgText,
+      createdAtMs: Date.now(),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => {});
+  }
+}
+
+function initFirebaseSafe() {
+  try {
+    if (typeof firebase === 'undefined') return;
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    if (typeof firebase.storage === 'function') {
+      storage = firebase.storage();
+    }
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        isExplicitlySignedOut = false;
+        currentUser = user;
+        safeStorageSet('vibepulse_uid', user.uid);
+        safeStorageSet('vibepulse_name', user.displayName || (user.email ? user.email.split('@')[0] : getActiveName()));
+        loadPersistedCounters();
+        syncUserProfileToDb();
+        startPresenceHeartbeat();
+      } else {
+        currentUser = null;
+        if (isExplicitlySignedOut) {
+          updateMyOnlineBadgeVisual(false);
+        }
+      }
+      renderAllAvatars();
+      renderCounters();
+      renderFreeGiftsPicker();
+      loadUgcVideoFeed();
+      loadMyChannelVideos();
+      startGlobalHudSync();
+      startGlobalChatListener();
+      startPkInviteListener();
+      startCallInviteListener();
+    }, () => {});
+  } catch (e) {}
+}
+
+function registerServiceWorkerSafe() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register(`${APP_BASE_PATH}/sw.js`, {
+        scope: `${APP_BASE_PATH}/`
+      });
+      console.log("VibePulse SW active:", reg.scope);
+    } catch (err) {
+      console.warn("VibePulse SW registration skipped:", err);
+    }
+  });
+}
+
+registerServiceWorkerSafe();
+
+window.addEventListener('DOMContentLoaded', () => {
+  initFirebaseSafe();
+  attachChatScrollIsolation();
+  setupRadioAudioEvents();
+  renderAllAvatars();
+  renderCounters();
+  renderFreeGiftsPicker();
+  loadUgcVideoFeed();
+  loadMyChannelVideos();
+  updateLiveTranslationPreview();
+  startPresenceHeartbeat();
+  startGlobalHudSync();
+  startGlobalChatListener();
+  startPkInviteListener();
+  startCallInviteListener();
+
+  document.addEventListener('click', (e) => {
+    const wrapper = document.querySelector('.live-pk-controls-row');
+    const menu = document.getElementById('pk-settings-menu');
+    if (menu && menu.classList.contains('open') && wrapper && !wrapper.contains(e.target)) {
+      menu.classList.remove('open');
+    }
+  });
+
+  const savedTheme = safeStorageGet('vibepulse_theme') || 'dark';
+  if (savedTheme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  if (!navigator.onLine) showOfflineFallbackScreen();
+});
+
+function toggleThemeMode() {
+  const current = document.documentElement.getAttribute('data-theme');
+  if (current === 'light') {
+    document.documentElement.removeAttribute('data-theme');
+    safeStorageSet('vibepulse_theme', 'dark');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'light');
+    safeStorageSet('vibepulse_theme', 'light');
+  }
+}
+
+function startPresenceHeartbeat() {
+  if (presenceTimer) clearInterval(presenceTimer);
+  presenceTimer = setInterval(() => {
+    if (!document.hidden && navigator.onLine && db && !isExplicitlySignedOut) {
+      const uid = getActiveUid();
+      if (!uid) return;
+      updateMyOnlineBadgeVisual(true);
+      db.collection("users").doc(uid).set({
+        uid: uid,
+        isOnline: true,
+        lastActive: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(() => {});
+    } else {
+      updateMyOnlineBadgeVisual(false);
+    }
+  }, 45000);
+}
+
+function syncUserProfileToDb() {
+  if (!db || isExplicitlySignedOut) return;
+  const myUid = getActiveUid();
+  if (!myUid) return;
+  const name = getActiveName();
+  const bio = safeStorageGet('vibepulse_bio') || "";
+  const region = safeStorageGet('vibepulse_region') || "Vietnam";
+  const age = parseInt(safeStorageGet('vibepulse_age') || "25", 10) || 25;
+
+  updateMyOnlineBadgeVisual(!document.hidden && navigator.onLine);
+
+  db.collection("users").doc(myUid).get().then((docSnap) => {
+    if (docSnap.exists) {
+      const data = docSnap.data();
+      if (typeof data.lovesCount === "number") {
+        currentLoveCount = Math.max(currentLoveCount, data.lovesCount);
+      }
+      if (typeof data.rosesSent === "number") {
+        currentRoseCount = Math.max(currentRoseCount, data.rosesSent);
+      }
+      if (typeof data.visitorsCount === "number") {
+        myVisitorsCount = Math.max(myVisitorsCount, data.visitorsCount);
+      }
+      renderCounters();
+      if (typeof data.followingCount === "number") {
+        const followingEl = document.getElementById('stat-following');
+        if (followingEl) followingEl.innerText = data.followingCount;
+      }
+    }
+    return db.collection("users").doc(myUid).set({
+      uid: myUid,
+      name: name,
+      bio: bio,
+      region: region,
+      age: age,
+      avatar: myAvatarPhotoUrl || "",
+      lovesCount: currentLoveCount,
+      visitorsCount: myVisitorsCount,
+      isOnline: !document.hidden && navigator.onLine,
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  }).catch(() => {});
+}
+
+function renderAllAvatars() {
+  const top = document.getElementById('top-left-avatar-display');
+  const mod = document.getElementById('my-profile-avatar-display');
+  const name = getActiveName();
+  const uidText = getActiveUid() || "Signed Out";
+  if (top) top.innerHTML = myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : name.charAt(0).toUpperCase();
+  if (mod) mod.innerHTML = myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : name.charAt(0).toUpperCase();
+  const cardName = document.getElementById('profile-card-name');
+  const cardUid = document.getElementById('profile-card-uid');
+  if (cardName) cardName.innerText = name;
+  if (cardUid) cardUid.innerText = "ID: " + uidText;
+
+  if (document.getElementById('edit-name')) document.getElementById('edit-name').value = name;
+  if (document.getElementById('edit-bio')) document.getElementById('edit-bio').value = safeStorageGet('vibepulse_bio') || '';
+  if (document.getElementById('edit-region')) document.getElementById('edit-region').value = safeStorageGet('vibepulse_region') || 'Vietnam';
+  if (document.getElementById('edit-age')) document.getElementById('edit-age').value = safeStorageGet('vibepulse_age') || '25';
+}
+
+function uploadProfileAvatar(input) {
+  if (input.files && input.files[0]) {
+    if (isExplicitlySignedOut) ensureDeviceUser();
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      myAvatarPhotoUrl = e.target.result;
+      safeStorageSet('vibepulse_avatar', myAvatarPhotoUrl);
+      renderAllAvatars();
+      syncUserProfileToDb();
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function handleUserSignIn() {
+  openTikTokModal('auth-account-modal');
+}
+
+function submitCreateAccount() {
+  const previousUid = getActiveUid();
+  const handle = (document.getElementById('auth-username-input').value || '').trim();
+  const email = (document.getElementById('auth-email-input').value || '').trim();
+  const password = (document.getElementById('auth-password-input').value || '').trim();
+
+  if (!email || !password || password.length < 6) {
+    alert("Please enter a valid email and a password of at least 6 characters.");
+    return;
+  }
+
+  const displayName = handle || email.split('@')[0];
+
+  if (auth) {
+    auth.createUserWithEmailAndPassword(email, password).then((cred) => {
+      if (previousUid && cred.user && previousUid !== cred.user.uid) {
+        markPresenceOffline(previousUid);
+      }
+      isExplicitlySignedOut = false;
+      if (cred.user && displayName) {
+        cred.user.updateProfile({ displayName }).catch(() => {});
+      }
+      safeStorageSet('vibepulse_name', displayName);
+      loadPersistedCounters();
+      renderAllAvatars();
+      renderCounters();
+      syncUserProfileToDb();
+      startGlobalChatListener();
+      loadModalChatMessages();
+      closeTikTokModal('auth-account-modal');
+      alert(`Account created! Welcome, @${displayName}.`);
+    }).catch((err) => {
+      if (err.code === 'auth/email-already-in-use') {
+        submitEmailSignIn();
+      } else {
+        alert("Sign-up notice: " + err.message);
+      }
+    });
+  } else {
+    submitQuickCreatorLogin(displayName);
+  }
+}
+
+function submitEmailSignIn() {
+  const previousUid = getActiveUid();
+  const handle = (document.getElementById('auth-username-input').value || '').trim();
+  const email = (document.getElementById('auth-email-input').value || '').trim();
+  const password = (document.getElementById('auth-password-input').value || '').trim();
+
+  if (!email || !password) {
+    alert("Please enter your email and password.");
+    return;
+  }
+
+  if (auth) {
+    auth.signInWithEmailAndPassword(email, password).then((cred) => {
+      if (previousUid && cred.user && previousUid !== cred.user.uid) {
+        markPresenceOffline(previousUid);
+      }
+      isExplicitlySignedOut = false;
+      const name = handle || (cred.user && cred.user.displayName) || email.split('@')[0];
+      safeStorageSet('vibepulse_name', name);
+      loadPersistedCounters();
+      renderAllAvatars();
+      renderCounters();
+      syncUserProfileToDb();
+      startGlobalChatListener();
+      loadModalChatMessages();
+      closeTikTokModal('auth-account-modal');
+      alert(`Signed in as @${name}!`);
+    }).catch((err) => {
+      alert("Sign-in notice: " + err.message);
+    });
+  } else {
+    submitQuickCreatorLogin(handle || email.split('@')[0]);
+  }
+}
+
+function submitQuickCreatorLogin(customName) {
+  const previousUid = getActiveUid();
+  const chosenName = customName || (document.getElementById('auth-username-input').value || '').trim() || "Creator_Pro";
+  isExplicitlySignedOut = false;
+  safeStorageSet('vibepulse_name', chosenName);
+
+  if (auth) {
+    auth.signInAnonymously().then((cred) => {
+      if (previousUid && cred.user && previousUid !== cred.user.uid) {
+        markPresenceOffline(previousUid);
+      }
+      currentUser = cred.user;
+      safeStorageSet('vibepulse_uid', cred.user.uid);
+      loadPersistedCounters();
+      renderAllAvatars();
+      renderCounters();
+      syncUserProfileToDb();
+      startGlobalChatListener();
+      loadModalChatMessages();
+    }).catch(() => {});
+  } else {
+    const dev = ensureDeviceUser();
+    if (previousUid && previousUid !== dev.uid) {
+      markPresenceOffline(previousUid);
+    }
+    loadPersistedCounters();
+    renderAllAvatars();
+    renderCounters();
+    syncUserProfileToDb();
+    startGlobalChatListener();
+    loadModalChatMessages();
+  }
+  closeTikTokModal('auth-account-modal');
+  alert(`Signed in as @${chosenName}!`);
+}
+
+function handleUserSignOut() {
+  const uidToClear = getActiveUid();
+  isExplicitlySignedOut = true;
+
+  if (presenceTimer) {
+    clearInterval(presenceTimer);
+    presenceTimer = null;
+  }
+
+  markPresenceOffline(uidToClear);
+
+  if (auth) {
+    auth.signOut().catch(() => {});
+  }
+
+  safeStorageRemove('vibepulse_uid');
+  safeStorageSet('vibepulse_name', 'Guest');
+  safeStorageRemove('vibepulse_avatar');
+  currentUser = null;
+  myAvatarPhotoUrl = "";
+  currentLoveCount = 0;
+  currentRoseCount = 0;
+  myVisitorsCount = 1;
+  updateMyOnlineBadgeVisual(false);
+  renderAllAvatars();
+  renderCounters();
+  loadMyChannelVideos();
+  startGlobalHudSync();
+  startGlobalChatListener();
+  loadModalChatMessages();
+  alert("Signed out successfully!");
+  closeTikTokModal('profile-modal');
+}
+
+function openVisitedUserProfile(name, avatarUrl, uid) {
+  const cleanName = name || "Creator";
+  const cleanUid = uid || "";
+  const visitorKey = "vp_visited_" + (cleanUid || cleanName);
+  const alreadyCounted = sessionStorage.getItem(visitorKey) === "1";
+
+  currentVisitedUser = {
+    name: cleanName,
+    avatar: avatarUrl || "",
+    uid: cleanUid,
+    visitors: parseInt(safeStorageGet("vp_vcount_" + (cleanUid || cleanName)) || "1", 10) || 1
+  };
+
+  if (!alreadyCounted) {
+    sessionStorage.setItem(visitorKey, "1");
+    currentVisitedUser.visitors += 1;
+    safeStorageSet("vp_vcount_" + (cleanUid || cleanName), String(currentVisitedUser.visitors));
+    if (db && cleanUid) {
+      db.collection("users").doc(cleanUid).set({
+        visitorsCount: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true }).catch(() => {});
+    }
+  }
+
+  document.getElementById('visited-profile-title').innerText = `@${currentVisitedUser.name}'s Channel`;
+  document.getElementById('visited-name-display').innerText = `@${currentVisitedUser.name}`;
+  document.getElementById('visited-region-display').innerText = "Vietnam 🇻🇳";
+  const visEl = document.getElementById('visited-stat-visitors');
+  const folEl = document.getElementById('visited-stat-followers');
+  if (visEl) visEl.innerText = currentVisitedUser.visitors;
+
+  if (db && cleanUid) {
+    db.collection("users").doc(cleanUid).get().then((docSnap) => {
+      if (docSnap.exists) {
+        const d = docSnap.data();
+        if (typeof d.visitorsCount === "number" && visEl) {
+          visEl.innerText = Math.max(currentVisitedUser.visitors, d.visitorsCount);
+        }
+        if (folEl) {
+          folEl.innerText = typeof d.followersCount === "number" ? d.followersCount : 0;
+        }
+        if (d.region && document.getElementById('visited-region-display')) {
+          document.getElementById('visited-region-display').innerText = d.region;
+        }
+      }
+    }).catch(() => {});
+  }
+
+  const avDisp = document.getElementById('visited-avatar-display');
+  if (avDisp) {
+    avDisp.innerHTML = currentVisitedUser.avatar ? `<img src="${currentVisitedUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : currentVisitedUser.name.charAt(0).toUpperCase();
+  }
+
+  loadVisitedUserVideos(currentVisitedUser.uid, currentVisitedUser.name);
+  openTikTokModal('visited-user-profile-modal');
+}
+
+function loadVisitedUserVideos(uid, authorName) {
+  const grid = document.getElementById('visited-user-videos-grid');
+  if (!grid) return;
+  grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Loading videos...</div>`;
+
+  if (db && uid) {
+    db.collection("ugc_videos").where("authorUid", "==", uid).limit(50).get().then(snapshot => {
+      grid.innerHTML = '';
+      if (snapshot.empty) {
+        grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">No videos posted yet.</div>`;
+        return;
+      }
+      snapshot.forEach(docSnap => {
+        const post = docSnap.data();
+        const card = document.createElement('div');
+        card.style.cssText = "width: 100%; height: 85px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
+        card.innerHTML = `<video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" muted></video>`;
+        card.onclick = () => playChannelVideo(post.videoUrl, post.title || `@${authorName}`);
+        grid.appendChild(card);
+      });
+    }).catch(() => {
+      grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Unable to load channel videos right now.</div>`;
+    });
+  } else {
+    grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Creator channel feed.</div>`;
+  }
+}
+
+function toggleFollowVisitedUser() {
+  const btn = document.getElementById('visited-follow-btn');
+  const countDisplay = document.getElementById('visited-stat-followers');
+  let currentFollowers = countDisplay ? (parseInt(countDisplay.innerText, 10) || 0) : 0;
+
+  if (btn.innerText === "Follow") {
+    btn.innerText = "Following";
+    btn.style.background = "#22c55e";
+    if (countDisplay) countDisplay.innerText = String(currentFollowers + 1);
+    if (db && currentVisitedUser.uid) {
+      db.collection("users").doc(currentVisitedUser.uid).set({
+        followersCount: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true }).catch(() => {});
+      const myUid = getActiveUid();
+      if (myUid) {
+        db.collection("users").doc(myUid).set({
+          followingCount: firebase.firestore.FieldValue.increment(1)
+        }, { merge: true }).catch(() => {});
+      }
+    }
+  } else {
+    btn.innerText = "Follow";
+    btn.style.background = "var(--accent-pink)";
+    if (countDisplay) countDisplay.innerText = String(Math.max(0, currentFollowers - 1));
+  }
+}
+
+function loadUgcVideoFeed() {
+  const preview = document.getElementById('preview-area');
+  if (!preview) return;
+
+  if (!document.getElementById('ugc-video-feed')) {
+    preview.innerHTML = '<div class="video-feed-container" id="ugc-video-feed"></div>';
+  }
+
+  const feedContainer = document.getElementById('ugc-video-feed');
+  if (!feedContainer) return;
+
+  if (feedUnsubscribe) { feedUnsubscribe(); feedUnsubscribe = null; }
+  const myUid = getActiveUid();
+
+  if (db) {
+    try {
+      feedUnsubscribe = db.collection("ugc_videos").orderBy("timestamp", "desc").limit(100).onSnapshot((snapshot) => {
+        feedContainer.innerHTML = '';
+        if (snapshot.empty) { renderSampleFeed(feedContainer); return; }
+        snapshot.forEach((docSnap) => {
+          const post = docSnap.data();
+          const postId = docSnap.id;
+          const item = document.createElement('div');
+          item.className = 'video-feed-item';
+          item.dataset.postId = postId;
+          let deleteBtnHtml = (myUid && post.authorUid === myUid) ? `<button type="button" class="video-delete-badge" onclick="deleteUgcPost('${postId}')">🗑️ Delete</button>` : '';
+          const safeTitle = filterOffensiveWords(post.title || '');
+          const safeCaption = filterOffensiveWords(post.caption || '#VibePulse');
+          const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\\'") : '';
+          const authorName = post.authorName || 'Creator';
+          const authorAvatar = post.authorAvatar || '';
+          const authorUid = post.authorUid || '';
+
+          item.innerHTML = `
+            ${deleteBtnHtml}
+            <video src="${post.videoUrl}" autoplay loop playsinline preload="auto"></video>
+            <div class="video-overlay-info">
+              <div class="video-author-row">
+                <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${escapeHtml(authorName)}', '${escapeHtml(authorAvatar)}', '${escapeHtml(authorUid)}')">
+                  <div class="avatar-ring-img">
+                    ${authorAvatar ? `<img src="${escapeHtml(authorAvatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(authorName.charAt(0).toUpperCase())}
+                  </div>
+                </div>
+                <div class="video-author-name" onclick="openVisitedUserProfile('${escapeHtml(authorName)}', '${escapeHtml(authorAvatar)}', '${escapeHtml(authorUid)}')">@${escapeHtml(authorName)} ${safeTitle ? '• ' + escapeHtml(safeTitle) : ''}</div>
+                <button type="button" class="follow-action-btn" onclick="toggleFollowUser('${escapeHtml(authorName)}', this)">Follow</button>
+              </div>
+              <div class="video-caption">${escapeHtml(safeCaption)}</div>
+            </div>
+            <div class="video-side-actions">
+              <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
+              <button type="button" class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
+              <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
+            </div>
+          `;
+          feedContainer.appendChild(item);
+        });
+        setupFeedScrollObserver();
+      }, () => renderSampleFeed(feedContainer));
+    } catch (e) {
+      renderSampleFeed(feedContainer);
+    }
+  } else {
+    renderSampleFeed(feedContainer);
+  }
+}
+
+function loadMyChannelVideos() {
+  const grid = document.getElementById('my-channel-videos-grid');
+  if (!grid) return;
+  if (channelVideosUnsubscribe) { channelVideosUnsubscribe(); channelVideosUnsubscribe = null; }
+  const myUid = getActiveUid();
+
+  if (!myUid) {
+    grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Sign in to view your channel videos.</div>`;
+    return;
+  }
+
+  if (db) {
+    try {
+      channelVideosUnsubscribe = db.collection("ugc_videos").where("authorUid", "==", myUid).limit(100).onSnapshot((snapshot) => {
+        grid.innerHTML = '';
+        if (snapshot.empty) {
+          grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">No videos uploaded yet.</div>`;
+          return;
+        }
+        snapshot.forEach(docSnap => {
+          const post = docSnap.data();
+          const card = document.createElement('div');
+          card.style.cssText = "width: 100%; height: 95px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
+          card.innerHTML = `
+            <video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" preload="metadata" muted></video>
+            <div style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.58rem; padding: 2px 5px; border-radius: 4px;">▶ Play</div>
+          `;
+          card.onclick = () => playChannelVideo(post.videoUrl, post.title);
+          grid.appendChild(card);
+        });
+      }, () => {
+        grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Channel feed unavailable.</div>`;
+      });
+    } catch (e) {
+      grid.innerHTML = `<div style="grid-column: span 3; font-size: 0.7rem; color: #a1a1aa; text-align: center; padding: 12px;">Channel feed unavailable.</div>`;
+    }
+  }
+}
+
+function playChannelVideo(videoUrl, title) {
+  closeTikTokModal('profile-modal');
+  closeTikTokModal('visited-user-profile-modal');
+  pauseAllFeedMedia();
+  const preview = document.getElementById('preview-area');
+  if (!preview) return;
+
+  preview.innerHTML = `
+    <div style="width:100%; height:100%; position:relative; background:#000; display:flex; justify-content:center; align-items:center;">
+      <video id="active-channel-player" src="${videoUrl}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+      <div style="position:absolute; top:96px; left:14px; color:#fff; font-weight:bold; font-size:0.85rem; text-shadow:0 2px 4px rgba(0,0,0,0.9); z-index:100; pointer-events:none;">
+        📺 ${escapeHtml(title || 'Channel Video')}
+      </div>
+    </div>
+  `;
+
+  const activeVideo = document.getElementById('active-channel-player');
+  if (activeVideo) {
+    activeVideo.muted = false;
+    activeVideo.play().catch(() => {});
+  }
+}
+
+function renderSampleFeed(container) {
+  const sampleUrl = "https://assets.mixkit.co/videos/preview/mixkit-vertical-aerial-view-of-a-beach-and-the-ocean-40673-large.mp4";
+  container.innerHTML = `
+    <div class="video-feed-item" data-post-id="sample_1">
+      <video src="${sampleUrl}" autoplay loop playsinline muted></video>
+      <div class="video-overlay-info">
+        <div class="video-author-row">
+          <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('VibePulse_Official', '', 'sys_1')">
+            <div class="avatar-ring-img">VP</div>
+          </div>
+          <div class="video-author-name" onclick="openVisitedUserProfile('VibePulse_Official', '', 'sys_1')">@VibePulse_Official • Welcome Clip</div>
+          <button type="button" class="follow-action-btn" onclick="toggleFollowUser('VibePulse_Official', this)">Follow</button>
+        </div>
+        <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send free gifts 🎁. #VibePulse</div>
+      </div>
+      <div class="video-side-actions">
+        <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
+        <button type="button" class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
+        <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
+      </div>
+    </div>
+  `;
+  setupFeedScrollObserver();
+}
+
+function setupFeedScrollObserver() {
+  const items = document.querySelectorAll('.video-feed-item');
+  if (!currentActivePostId && items.length > 0) {
+    currentActivePostId = items[0].dataset.postId || null;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const vid = entry.target.querySelector('video');
+      if (entry.isIntersecting) {
+        currentActivePostId = entry.target.dataset.postId || null;
+        if (vid) { vid.muted = true; vid.play().catch(()=>{}); }
+      } else { if (vid) { vid.pause(); } }
+    });
+  }, { threshold: 0.5 });
+  items.forEach(item => observer.observe(item));
+}
+
+function toggleFollowUser(authorName, btn) {
+  if (btn.innerText === "Follow") {
+    btn.innerText = "Following";
+    btn.style.background = "#22c55e";
+  } else {
+    btn.innerText = "Follow";
+    btn.style.background = "var(--accent-pink)";
+  }
+}
+
+function openTopCommentsModal() {
+  let targetPostId = currentActivePostId;
+  if (!targetPostId) {
+    const firstItem = document.querySelector('#ugc-video-feed .video-feed-item[data-post-id]');
+    if (firstItem) targetPostId = firstItem.dataset.postId;
+  }
+  if (!targetPostId) {
+    targetPostId = 'sample_1';
+  }
+  openCommentsModal(targetPostId);
+}
+
+function openCommentsModal(postId) {
+  activeCommentVideoId = postId;
+  openTikTokModal('comments-modal');
+  const container = document.getElementById('video-comments-list');
+  if (!container) return;
+  if (!db) {
+    container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`;
+    return;
+  }
+  db.collection("ugc_videos").doc(postId).collection("comments").orderBy("timestamp", "asc").onSnapshot((snapshot) => {
+    container.innerHTML = '';
+    if (snapshot.empty) { container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`; return; }
+    snapshot.forEach((doc) => {
+      const com = doc.data();
+      const div = document.createElement('div');
+      div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff;";
+      div.innerHTML = `<b>@${escapeHtml(com.sender)}:</b> ${escapeHtml(filterOffensiveWords(com.text))}`;
+      container.appendChild(div);
+    });
+  }, () => {});
+}
+
+function submitVideoComment() {
+  const input = document.getElementById('video-comment-input');
+  if (!input || !input.value.trim() || !activeCommentVideoId || !db) return;
+  db.collection("ugc_videos").doc(activeCommentVideoId).collection("comments").add({
+    sender: getActiveName(),
+    text: filterOffensiveWords(input.value.trim()),
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => { input.value = ''; }).catch(() => {});
+}
+
+function deleteUgcPost(postId) {
+  if (!confirm("Delete this video?")) return;
+  if (db) db.collection("ugc_videos").doc(postId).delete().then(() => {
+    loadUgcVideoFeed();
+    loadMyChannelVideos();
+  }).catch(() => {});
+}
+
+function openShareModal(url) {
+  currentShareUrl = url || APP_ORIGIN_URL;
+  document.getElementById('download-video-anchor').href = currentShareUrl;
+  openTikTokModal('share-modal');
+}
+
+function repostCurrentVideo(videoUrl, title) {
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
+  const myName = getActiveName();
+  if (db) {
+    db.collection("ugc_videos").add({
+      authorUid: myUid,
+      authorName: myName + " (Repost)",
+      authorAvatar: myAvatarPhotoUrl || "",
+      videoUrl: videoUrl || "https://assets.mixkit.co/videos/preview/mixkit-vertical-aerial-view-of-a-beach-and-the-ocean-40673-large.mp4",
+      title: title ? `Repost: ${title}` : "Reposted Video",
+      caption: "🔄 Reposted via VibePulse Profile Stream",
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(() => {
+      closeTikTokModal('share-modal');
+      loadUgcVideoFeed();
+      loadMyChannelVideos();
+    }).catch(() => {});
+  }
+}
+
+function shareToPlatform(p) {
+  const shareTarget = currentShareUrl || APP_ORIGIN_URL;
+  if (p === 'copy') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareTarget).catch(() => {});
+    }
+    alert("Link copied!");
+    closeTikTokModal('share-modal');
+    return;
+  }
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareTarget)}`, '_blank');
+}
+
+function openDuetModal() {
+  pauseAllFeedMedia();
+  openTikTokModal('duet-modal');
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+      document.getElementById('duet-preview-cam').srcObject = stream;
+    }).catch(()=>{});
+  }
+}
+
+function publishDuetPost() {
+  const cam = document.getElementById('duet-preview-cam');
+  if (cam && cam.srcObject) {
+    cam.srcObject.getTracks().forEach(t => t.stop());
+    cam.srcObject = null;
+  }
+  closeTikTokModal('duet-modal');
+  loadUgcVideoFeed();
+}
+function openUploadVideoModal() { closeTikTokModal('plus-modal'); openTikTokModal('upload-video-modal'); }
+function openHighlightStoryModal() { closeTikTokModal('plus-modal'); openTikTokModal('highlight-story-modal'); }
+
+function publishHighlightStory() {
+  const fileInput = document.getElementById('story-file-input');
+  const titleInput = document.getElementById('story-title-input');
+  if (!fileInput.files || fileInput.files.length === 0) { alert("Please select a story file."); return; }
+  alert(`Highlight Story "${titleInput.value || 'Untitled'}" published!`);
+  closeTikTokModal('highlight-story-modal');
+  fileInput.value = ''; titleInput.value = '';
+}
+
+function cloudinaryIsConfigured() {
+  return CLOUDINARY_CONFIG.cloudName &&
+    CLOUDINARY_CONFIG.unsignedUploadPreset &&
+    !CLOUDINARY_CONFIG.cloudName.startsWith("YOUR_") &&
+    !CLOUDINARY_CONFIG.unsignedUploadPreset.startsWith("YOUR_");
+}
+
+function uploadVideoToCloudinary(file, postBtn) {
+  return new Promise((resolve, reject) => {
+    if (!cloudinaryIsConfigured()) {
+      reject(new Error("Cloudinary is not configured. Add your Cloud Name and unsigned video upload preset in CLOUDINARY_CONFIG."));
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      reject(new Error("This browser upload route supports videos up to 100 MB. Compress the video or use a chunked server-side uploader for larger files."));
+      return;
+    }
+    const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_CONFIG.cloudName)}/video/upload`;
+    const form = new FormData();
+    form.append("file", file);
+    form.append("upload_preset", CLOUDINARY_CONFIG.unsignedUploadPreset);
+    form.append("folder", "vibepulse/ugc_videos");
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", endpoint, true);
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable && postBtn) {
+        const percent = Math.round(event.loaded / event.total * 100);
+        postBtn.innerText = `⏳ Uploading ${percent}%...`;
+      }
+    };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || "{}"); } catch (_) {}
+      if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
+        resolve({ url: data.secure_url, provider: "cloudinary", publicId: data.public_id || "", bytes: data.bytes || file.size });
+      } else {
+        const detail = data.error && data.error.message ? data.error.message : `Cloudinary returned HTTP ${xhr.status}`;
+        reject(new Error(detail));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Network/CORS error while connecting to Cloudinary. Check internet access and try again."));
+    xhr.ontimeout = () => reject(new Error("Cloudinary upload timed out. Try a smaller video or a more stable connection."));
+    xhr.timeout = 15 * 60 * 1000;
+    xhr.send(form);
+  });
+}
+
+function uploadVideoToFirebase(file, postBtn) {
+  return new Promise((resolve, reject) => {
+    if (!storage || !auth || !auth.currentUser) {
+      reject(new Error("Firebase Storage or authenticated user is unavailable."));
+      return;
+    }
+    const extension = (file.name.split(".").pop() || "").toLowerCase();
+    const detectedContentType = file.type || ({
+      mp4: "video/mp4", mov: "video/quicktime", m4v: "video/x-m4v",
+      webm: "video/webm", mkv: "video/x-matroska", "3gp": "video/3gpp",
+      avi: "video/x-msvideo", mpeg: "video/mpeg", mpg: "video/mpeg"
+    }[extension] || "application/octet-stream");
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const uid = auth.currentUser.uid;
+    const filePath = `ugc_videos/${uid}/${Date.now()}_${cleanName}`;
+    const fileRef = storage.ref().child(filePath);
+    const task = fileRef.put(file, {
+      contentType: detectedContentType,
+      customMetadata: { ownerUid: uid, originalFileName: file.name.slice(0, 200) }
+    });
+    task.on("state_changed", snapshot => {
+      const pct = snapshot.totalBytes ? Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100) : 0;
+      if (postBtn) postBtn.innerText = `⏳ Uploading ${pct}%...`;
+    }, error => {
+      reject(error);
+    }, async () => {
+      try {
+        const url = await task.snapshot.ref.getDownloadURL();
+        resolve({ url, provider: "firebase", publicId: filePath, bytes: file.size });
+      } catch (error) { reject(error); }
+    });
+  });
+}
+
+function publishUgcVideoPost() {
+  const fileInput = document.getElementById("upload-file-input");
+  const titleInput = document.getElementById("upload-title-input");
+  const captionInput = document.getElementById("upload-caption-input");
+  const postBtn = document.getElementById("publish-video-btn");
+  if (!fileInput || !fileInput.files || !fileInput.files.length) {
+    alert("Please select a video file."); return;
+  }
+  if (!db) { alert("Firebase Firestore is not initialized. Check Firebase configuration."); return; }
+  const file = fileInput.files[0];
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const allowed = ["mp4", "mov", "m4v", "webm", "mkv", "3gp", "avi", "mpeg", "mpg"];
+  if ((file.type && !file.type.startsWith("video/")) || (!file.type && !allowed.includes(ext))) {
+    alert("Please select a supported video file (MP4, MOV, WebM, etc.)."); return;
+  }
+  const safeTitle = filterOffensiveWords(titleInput.value || "");
+  const safeCaption = filterOffensiveWords(captionInput.value || "#VibePulse");
+  if (!auth) { alert("Firebase Authentication is not initialized."); return; }
+
+  const beginUpload = async () => {
+    isExplicitlySignedOut = false;
+    if (postBtn) { postBtn.disabled = true; postBtn.innerText = "⏳ Preparing upload..."; }
+    try {
+      let uploaded;
+      if (cloudinaryIsConfigured()) {
+        uploaded = await uploadVideoToCloudinary(file, postBtn);
+      } else {
+        try {
+          uploaded = await uploadVideoToFirebase(file, postBtn);
+        } catch (firebaseError) {
+          const serverText = String(firebaseError && firebaseError.serverResponse || "");
+          const likelySparkBlock = /402|403|billing|spark|quota|no.cost|pay.as.you.go/i.test(
+            `${firebaseError && firebaseError.code || ""} ${firebaseError && firebaseError.message || ""} ${serverText}`
+          );
+          if (likelySparkBlock || (firebaseError && firebaseError.code === "storage/unknown")) {
+            throw new Error("Firebase Storage upload is blocked or unavailable. Configure Cloudinary free-tier video upload in CLOUDINARY_CONFIG. " + (firebaseError && firebaseError.message || ""));
+          }
+          throw firebaseError;
+        }
+      }
+      const myUid = auth.currentUser ? auth.currentUser.uid : getActiveUid();
+      const myName = getActiveName();
+      await db.collection("ugc_videos").add({
+        authorUid: myUid,
+        authorName: myName,
+        authorAvatar: myAvatarPhotoUrl || "",
+        videoUrl: uploaded.url,
+        videoProvider: uploaded.provider,
+        videoPublicId: uploaded.publicId || "",
+        videoBytes: uploaded.bytes || file.size,
+        title: safeTitle,
+        caption: safeCaption,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      if (postBtn) { postBtn.disabled = false; postBtn.innerText = "🚀 Post Video to Feed"; }
+      closeTikTokModal("upload-video-modal");
+      fileInput.value = ""; titleInput.value = ""; captionInput.value = "";
+      loadUgcVideoFeed();
+      loadMyChannelVideos();
+      alert("Video uploaded and posted successfully!");
+    } catch (error) {
+      resetUploadBtn(postBtn);
+      alert("Video post failed: " + (error && error.message || error));
+    }
+  };
+
+  if (!auth.currentUser) {
+    if (postBtn) { postBtn.disabled = true; postBtn.innerText = "⏳ Connecting account..."; }
+    auth.signInAnonymously().then(credential => {
+      isExplicitlySignedOut = false;
+      currentUser = credential.user;
+      safeStorageSet("vibepulse_uid", credential.user.uid);
+      syncUserProfileToDb();
+      beginUpload();
+    }).catch(error => {
+      resetUploadBtn(postBtn);
+      alert("Please sign in before uploading: " + (error.message || error));
+    });
+  } else {
+    currentUser = auth.currentUser;
+    beginUpload();
+  }
+}
+
+function resetUploadBtn(btn) {
+  if (btn) {
+    btn.innerText = "🚀 Post Video to Feed";
+    btn.disabled = false;
+  }
+}
+
+function likeUgcPost() {
+  currentLoveCount++;
+  renderCounters();
+  playToneSequence([523.25, 659.25], { type: 'sine', duration: 0.14, gap: 0.08, volume: 0.16 });
+  triggerScreenEffect("❤️");
+  const uid = getActiveUid();
+  if (db && uid && !isExplicitlySignedOut) {
+    db.collection("users").doc(uid).set({
+      uid: uid,
+      isOnline: true,
+      lovesCount: currentLoveCount,
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(() => {});
+  }
+}
+
+function triggerLoveReaction() { likeUgcPost(); }
+
+function toggleLaughPopout() {
+  const panel = document.getElementById('laugh-popout-menu');
+  if (panel) panel.classList.toggle('active');
+}
+
+function selectLaughFromHub(emoji, style) {
+  const meta = scaryEchoMeta[style] || scaryEchoMeta.hahaaha;
+  triggerScreenEffect(`${emoji} ${meta.phrase}`);
+  playScaryEchoHumanSound(style);
+  const panel = document.getElementById('laugh-popout-menu');
+  if (panel) panel.classList.remove('active');
+}
+
+function playLaughAndInsert(emoji, style) {
+  const meta = scaryEchoMeta[style] || scaryEchoMeta.hahaaha;
+  playScaryEchoHumanSound(style);
+  triggerScreenEffect(`${emoji} ${meta.phrase}`);
+  insertEmoji(`${emoji} ${meta.phrase}`);
+}
+
+function triggerScreenEffect(displayContent) {
+  const overlay = document.getElementById('effect-overlay');
+  if (!overlay) return;
+  overlay.innerHTML = `<div style="font-size:3.6rem; line-height:1;">${escapeHtml(String(displayContent).split(' ')[0])}</div><div style="font-size:1rem; font-weight:900; color:#fff; background:rgba(0,0,0,0.75); padding:4px 12px; border-radius:999px; letter-spacing:0.5px;">${escapeHtml(String(displayContent))}</div>`;
+  overlay.style.transform = "scale(1.25)";
+  overlay.style.opacity = "1";
+  setTimeout(() => {
+    overlay.style.transform = "scale(1)";
+    overlay.style.opacity = "0";
+    overlay.innerHTML = "";
+  }, 1150);
+}
+
+function cleanupPeerConnection() {
+  if (activeSignalUnsubscribe) {
+    activeSignalUnsubscribe();
+    activeSignalUnsubscribe = null;
+  }
+  if (peerConnection) {
+    try {
+      if (peerConnection.__candidateUnsubscribe) peerConnection.__candidateUnsubscribe();
+      peerConnection.close();
+    } catch (e) {}
+    peerConnection = null;
+  }
+  activeSignalDocId = null;
+}
+
+function cleanupLocalStream() {
+  if (localMediaStream) {
+    localMediaStream.getTracks().forEach(t => t.stop());
+    localMediaStream = null;
+  }
+}
+
+function ensureLocalMedia() {
+  if (localMediaStream) return Promise.resolve(localMediaStream);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return Promise.reject(new Error("Camera/microphone API unavailable"));
+  }
+  return navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "user" },
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+  }).then(stream => {
+    localMediaStream = stream;
+    return stream;
+  });
+}
+
+function createPeerConnectionForDoc(docRef, isCaller, remoteVideoEl, statusEl) {
+  cleanupPeerConnection();
+  activeSignalDocId = docRef.id;
+  const pc = new RTCPeerConnection(rtcConfig);
+  peerConnection = pc;
+  const pendingIceCandidates = [];
+  let remoteDescriptionReady = false;
+
+  if (localMediaStream) {
+    localMediaStream.getTracks().forEach(track => pc.addTrack(track, localMediaStream));
+  } else {
+    console.error("PK/WebRTC: local camera and microphone stream is missing.");
+    if (statusEl) statusEl.innerText = "Microphone/camera not available";
+  }
+
+  pc.ontrack = (event) => {
+    if (remoteVideoEl && event.streams && event.streams[0]) {
+      remoteVideoEl.srcObject = event.streams[0];
+      remoteVideoEl.muted = false;
+      remoteVideoEl.volume = 1;
+      const playPromise = remoteVideoEl.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch(() => {
+          if (statusEl) statusEl.innerText = "Tap ⚙️ PK Settings → Enable Opponent Audio";
+        });
+      }
+      if (statusEl) statusEl.innerText = "🟢 Connected — microphone audio included";
+    }
+  };
+
+  pc.onconnectionstatechange = () => {
+    const state = pc.connectionState;
+    if (statusEl && state) statusEl.innerText =
+      state === "connected" ? "🟢 Connected — audio/video live" :
+      state === "failed" ? "⚠️ Connection failed — network may require TURN relay" :
+      state === "disconnected" ? "⚠️ Reconnecting..." : `Connecting: ${state}`;
+  };
+
+  pc.onicecandidate = (event) => {
+    if (event.candidate) {
+      docRef.collection("candidates").add({
+        senderUid: getActiveUid(),
+        candidate: event.candidate.toJSON(),
+        createdAtMs: Date.now()
+      }).catch(err => console.error("Unable to save WebRTC ICE candidate:", err));
+    }
+  };
+
+  async function flushPendingCandidates() {
+    if (!remoteDescriptionReady) return;
+    while (pendingIceCandidates.length) {
+      const candidate = pendingIceCandidates.shift();
+      try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); }
+      catch (err) { console.warn("Could not add queued ICE candidate:", err); }
+    }
+  }
+
+  activeSignalUnsubscribe = docRef.onSnapshot(async (snap) => {
+    if (!snap.exists || peerConnection !== pc) return;
+    const data = snap.data() || {};
+    try {
+      if (!isCaller && data.offer && !pc.currentRemoteDescription) {
+        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        remoteDescriptionReady = true;
+        await flushPendingCandidates();
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await docRef.update({
+          answer: { type: answer.type, sdp: answer.sdp },
+          status: "accepted",
+          acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } else if (isCaller && data.answer && !pc.currentRemoteDescription) {
+        await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+        remoteDescriptionReady = true;
+        await flushPendingCandidates();
+      }
+    } catch (err) {
+      console.error("WebRTC signaling negotiation failed:", err);
+      if (statusEl) statusEl.innerText = "⚠️ Call setup failed: " + (err.message || err);
+    }
+  }, err => {
+    console.error("WebRTC signaling listener failed:", err);
+    if (statusEl) statusEl.innerText = "⚠️ Signaling permission/network error";
+  });
+
+  const candidateUnsubscribe = docRef.collection("candidates").onSnapshot(snap => {
+    snap.docChanges().forEach(change => {
+      if (change.type !== "added") return;
+      const candidateData = change.doc.data() || {};
+      if (candidateData.senderUid === getActiveUid() || !candidateData.candidate) return;
+      if (remoteDescriptionReady && pc.remoteDescription) {
+        pc.addIceCandidate(new RTCIceCandidate(candidateData.candidate))
+          .catch(err => console.warn("ICE candidate rejected:", err));
+      } else {
+        pendingIceCandidates.push(candidateData.candidate);
+      }
+    });
+  }, err => {
+    console.error("WebRTC ICE listener failed:", err);
+    if (statusEl) statusEl.innerText = "⚠️ ICE permission/network error";
+  });
+
+  pc.__candidateUnsubscribe = candidateUnsubscribe;
+
+  if (isCaller) {
+    pc.createOffer().then(offer => pc.setLocalDescription(offer).then(() =>
+      docRef.update({ offer: { type: offer.type, sdp: offer.sdp } })
+    )).catch(err => {
+      console.error("Could not create PK offer:", err);
+      if (statusEl) statusEl.innerText = "⚠️ Could not start call: " + (err.message || err);
+    });
+  }
+}
+
+function startLiveCamera() {
+  pauseAllFeedMedia();
+  closeTikTokModal('plus-modal');
+  ensureLocalMedia().then(stream => {
+    renderLiveCameraView(stream, false);
+  }).catch(() => {
+    alert("Camera permission denied or unavailable.");
+  });
+}
+
+function togglePkSettingsMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('pk-settings-menu');
+  if (menu) menu.classList.toggle('open');
+}
+
+function closePkSettingsMenu() {
+  const menu = document.getElementById('pk-settings-menu');
+  if (menu) menu.classList.remove('open');
+}
+
+function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") {
+  isCallMuted = false;
+  isCallVideoOff = false;
+  isPkActive = !!isPkConnected;
+  const preview = document.getElementById('preview-area');
+  preview.innerHTML = `
+    <div id="pk-split-view" class="pk-split-container" style="grid-template-columns: ${isPkConnected ? '1fr 1fr' : '1fr'};">
+      <div class="pk-pane">
+        <div class="pk-label-tag">🔴 You (Live)</div>
+        <video id="local-live-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+      </div>
+      <div class="pk-pane" id="opponent-pane" style="display:${isPkConnected ? 'flex' : 'none'}; background:#1e1e24;">
+        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${escapeHtml(opponentName)} (PK)</div>
+        <video id="opponent-live-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+      </div>
+    </div>
+    <div id="pk-connection-status" style="position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.74);color:#fff;padding:5px 10px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;pointer-events:none;">🎤 Your microphone is on. Open PK Settings to invite or manage PK.</div>
+    <div class="live-pk-controls-row">
+      <button type="button" id="pk-settings-btn" class="pk-settings-trigger" onclick="togglePkSettingsMenu(event)">⚙️ PK Settings ▾</button>
+      <div id="pk-settings-menu" class="pk-settings-menu" onclick="event.stopPropagation()">
+        <button type="button" id="pk-invite-btn" class="live-pk-toggle-btn" onclick="closePkSettingsMenu(); openPkInviteModal();">⚔️ PK Invite</button>
+        <button type="button" id="pk-sim-btn" class="live-pk-toggle-btn" style="background:#4f46e5;" onclick="toggleLivePKBattleSim(); closePkSettingsMenu();">${isPkConnected ? '🎭 Stop Opponent Sim' : '🎭 Simulate Opponent'}</button>
+        <button type="button" id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute PK Mic</button>
+        <button type="button" id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
+        <button type="button" id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
+        <button type="button" id="pk-end-btn" class="live-pk-toggle-btn" style="background:#991b1b;" onclick="closePkSettingsMenu(); endPkBattle();">⏹ End Live / PK</button>
+      </div>
+    </div>
+  `;
+  const localVid = document.getElementById('local-live-video');
+  if (localVid) localVid.srcObject = stream;
+}
+
+function openPkInviteModal() {
+  openTikTokModal('pk-invite-modal');
+  const list = document.getElementById('online-creators-pk-list');
+  if (!list || !db) return;
+
+  db.collection("users").limit(50).get().then(snapshot => {
+    list.innerHTML = '';
+    const myUid = getActiveUid();
+    const onlineUsers = [];
+    snapshot.forEach(docSnap => {
+      const user = docSnap.data();
+      if (user.uid && user.uid !== myUid && isUserRecentlyActive(user)) {
+        onlineUsers.push(user);
+      }
+    });
+
+    if (onlineUsers.length === 0) {
+      list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">No other creators active right now. Use "Simulate Opponent" in PK Settings to test!</div>`;
+      return;
+    }
+
+    onlineUsers.forEach(user => {
+      const row = document.createElement('div');
+      row.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; display:flex; justify-content:space-between; align-items:center;";
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="avatar-ring-container" style="width:30px; height:30px;">
+            <div class="avatar-ring-img">${user.avatar ? `<img src="${escapeHtml(user.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml((user.name || 'U').charAt(0))}</div>
+          </div>
+          <div><strong style="font-size:0.75rem; color:#fff;">@${escapeHtml(user.name || 'Creator')}</strong><div style="font-size:0.6rem; color:#22c55e;">🟢 Online</div></div>
+        </div>
+        <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.68rem;" onclick="sendPkBattleInvite('${escapeHtml(user.uid)}', '${escapeHtml(user.name || 'Creator')}')">⚔️ Invite PK</button>
+      `;
+      list.appendChild(row);
+    });
+  }).catch(() => {
+    list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">Unable to load online creators.</div>`;
+  });
+}
+
+function sendPkBattleInvite(targetUid, targetName) {
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
+  const myName = getActiveName();
+
+  if (db) {
+    ensureLocalMedia().then(stream => {
+      renderLiveCameraView(stream, true, targetName);
+      return db.collection("pk_invites").add({
+        fromUid: myUid,
+        fromName: myName,
+        toUid: targetUid,
+        status: "pending",
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }).then((docRef) => {
+      const oppPane = document.getElementById('opponent-pane');
+      const oppVid = document.getElementById('opponent-live-video');
+      const splitView = document.getElementById('pk-split-view');
+      if (splitView) splitView.style.gridTemplateColumns = '1fr 1fr';
+      if (oppPane) oppPane.style.display = 'flex';
+      createPeerConnectionForDoc(docRef, true, oppVid, document.getElementById('pk-connection-status'));
+      closeTikTokModal('pk-invite-modal');
+      alert(`⚔️ PK Battle invitation sent to @${targetName}!`);
+    }).catch(err => {
+      alert("Error sending invite: " + err.message);
+    });
+  }
+}
+
+function startPkInviteListener() {
+  if (pkInviteUnsubscribe) { pkInviteUnsubscribe(); pkInviteUnsubscribe = null; }
+  const myUid = getActiveUid();
+  if (!db || !myUid || isExplicitlySignedOut) return;
+
+  try {
+    pkInviteUnsubscribe = db.collection("pk_invites")
+      .where("toUid", "==", myUid)
+      .where("status", "==", "pending")
+      .onSnapshot(snapshot => {
+        snapshot.docChanges().forEach(change => {
+          if (change.type === "added") {
+            const invite = change.doc.data();
+            activeIncomingPkInviteId = change.doc.id;
+            document.getElementById('incoming-challenger-name').innerText = `@${invite.fromName || 'Creator'}`;
+            openTikTokModal('pk-incoming-modal');
+          }
+        });
+      }, () => {});
+  } catch (e) {}
+}
+
+function acceptPkBattleInvitation() {
+  closeTikTokModal('pk-incoming-modal');
+  const inviteId = activeIncomingPkInviteId;
+  if (!db || !inviteId) return;
+
+  const docRef = db.collection("pk_invites").doc(inviteId);
+  ensureLocalMedia().then(stream => {
+    renderLiveCameraView(stream, true, "Challenger PK");
+    const oppVid = document.getElementById('opponent-live-video');
+    createPeerConnectionForDoc(docRef, false, oppVid, document.getElementById('pk-connection-status'));
+    return docRef.update({ status: "accepted" });
+  }).catch(() => {});
+}
+
+function declinePkBattleInvitation() {
+  closeTikTokModal('pk-incoming-modal');
+  if (db && activeIncomingPkInviteId) {
+    db.collection("pk_invites").doc(activeIncomingPkInviteId).update({ status: "declined" }).catch(()=>{});
+  }
+}
+
+function toggleLivePKBattleSim() {
+  isPkActive = !isPkActive;
+  const splitView = document.getElementById('pk-split-view');
+  const opponentPane = document.getElementById('opponent-pane');
+  const opponentVid = document.getElementById('opponent-live-video');
+  const simBtn = document.getElementById('pk-sim-btn');
+  const statusEl = document.getElementById('pk-connection-status');
+
+  if (splitView) splitView.style.gridTemplateColumns = isPkActive ? '1fr 1fr' : '1fr';
+  if (opponentPane) opponentPane.style.display = isPkActive ? 'flex' : 'none';
+  if (simBtn) simBtn.innerText = isPkActive ? "🎭 Stop Opponent Sim" : "🎭 Simulate Opponent";
+
+  if (isPkActive) {
+    const localVideo = document.getElementById('local-live-video');
+    const tagLabel = document.getElementById('opponent-tag-label');
+    if (tagLabel) tagLabel.innerText = "⚔️ Simulated Opponent (PK)";
+    if (localVideo && localVideo.srcObject && opponentVid) {
+      opponentVid.srcObject = localVideo.srcObject;
+      opponentVid.muted = false;
+      opponentVid.volume = 1;
+      opponentVid.play().catch(() => {});
+    }
+    if (statusEl) statusEl.innerText = "⚔️ Simulated PK Battle Active";
+  } else {
+    if (opponentVid) {
+      opponentVid.pause();
+      opponentVid.srcObject = null;
+    }
+    if (statusEl) statusEl.innerText = "🎤 Your microphone is on. Waiting for opponent...";
+  }
+}
+
+function togglePkMic() {
+  if (!localMediaStream || !localMediaStream.getAudioTracks().length) {
+    alert("Microphone is not available. Check microphone permission and reopen Go Live.");
+    return;
+  }
+  isCallMuted = !isCallMuted;
+  localMediaStream.getAudioTracks().forEach(track => { track.enabled = !isCallMuted; });
+  const btn = document.getElementById('pk-mic-btn');
+  if (btn) {
+    btn.innerText = isCallMuted ? "🔇 Unmute PK Mic" : "🎤 Mute PK Mic";
+    btn.style.background = isCallMuted ? "#991b1b" : "#166534";
+  }
+}
+
+function togglePkCamera() {
+  if (!localMediaStream || !localMediaStream.getVideoTracks().length) {
+    alert("Camera is not available.");
+    return;
+  }
+  isCallVideoOff = !isCallVideoOff;
+  localMediaStream.getVideoTracks().forEach(track => { track.enabled = !isCallVideoOff; });
+  const btn = document.getElementById('pk-camera-btn');
+  if (btn) {
+    btn.innerText = isCallVideoOff ? "🚫 Camera Off" : "📷 Camera On";
+    btn.style.background = isCallVideoOff ? "#991b1b" : "#27272a";
+  }
+}
+
+function enableOpponentAudio() {
+  getAudioContext();
+  const remote = document.getElementById('opponent-live-video');
+  const btn = document.getElementById('pk-audio-btn');
+  const statusEl = document.getElementById('pk-connection-status');
+
+  if (!remote) return;
+  remote.muted = false;
+  remote.volume = 1.0;
+
+  if (!remote.srcObject) {
+    if (btn) {
+      btn.innerText = "🔊 Opponent Audio Armed";
+      btn.style.background = "#166534";
+    }
+    if (statusEl) statusEl.innerText = "🔊 Opponent audio ready — will play when opponent joins";
+    return;
+  }
+
+  const result = remote.play();
+  if (result && typeof result.then === 'function') {
+    result.then(() => {
+      if (btn) {
+        btn.innerText = "🔊 Opponent Audio On";
+        btn.style.background = "#166534";
+      }
+      if (statusEl) statusEl.innerText = "🟢 Opponent audio enabled & live";
+    }).catch(err => {
+      console.warn("Opponent audio playback was blocked:", err);
+      alert("Tap the video screen once or check your device media volume to enable opponent audio.");
+    });
+  } else {
+    if (btn) {
+      btn.innerText = "🔊 Opponent Audio On";
+      btn.style.background = "#166534";
+    }
+  }
+}
+
+function endPkBattle() {
+  cleanupPeerConnection();
+  cleanupLocalStream();
+  isCallMuted = false;
+  isCallVideoOff = false;
+  isPkActive = false;
+  const preview = document.getElementById('preview-area');
+  if (preview) {
+    preview.innerHTML = `<div class="video-feed-container" id="ugc-video-feed"><div style="display:flex;justify-content:center;align-items:center;height:100%;color:#a1a1aa;font-size:.85rem;">Loading Community Videos...</div></div>`;
+  }
+  loadUgcVideoFeed();
+}
+
+function openVideoCallModal() {
+  pauseAllFeedMedia();
+  openTikTokModal('video-call-modal');
+  const badge = document.getElementById('call-status-badge');
+  ensureLocalMedia().then(stream => {
+    const localVid = document.getElementById('p2p-call-video-preview');
+    if (localVid) localVid.srcObject = stream;
+    if (badge) badge.innerText = "🟢 Local Camera Ready";
+  }).catch(() => {
+    if (badge) badge.innerText = "⚠️ Camera/Mic Unavailable";
+  });
+}
+
+function startP2pCallWithUser(targetUid, targetName) {
+  pauseAllFeedMedia();
+  closeTikTokModal('visited-user-profile-modal');
+  openTikTokModal('video-call-modal');
+  const badge = document.getElementById('call-status-badge');
+  if (badge) badge.innerText = `📞 Calling @${targetName}...`;
+
+  ensureLocalMedia().then(stream => {
+    const localVid = document.getElementById('p2p-call-video-preview');
+    const remoteVid = document.getElementById('p2p-remote-video-preview');
+    if (localVid) localVid.srcObject = stream;
+    const callerUid = getActiveUid() || ensureDeviceUser().uid;
+    if (db && targetUid) {
+      db.collection("call_invites").add({
+        fromUid: callerUid,
+        fromName: getActiveName(),
+        toUid: targetUid,
+        status: "calling",
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(docRef => {
+        createPeerConnectionForDoc(docRef, true, remoteVid, badge);
+      }).catch(() => {});
+    }
+  }).catch(() => {
+    if (badge) badge.innerText = "⚠️ Media Permission Denied";
+  });
+}
+
+function startCallInviteListener() {
+  if (callInviteUnsubscribe) { callInviteUnsubscribe(); callInviteUnsubscribe = null; }
+  const myUid = getActiveUid();
+  if (!db || !myUid || isExplicitlySignedOut) return;
+
+  try {
+    callInviteUnsubscribe = db.collection("call_invites")
+      .where("toUid", "==", myUid)
+      .where("status", "==", "calling")
+      .onSnapshot(snap => {
+        snap.docChanges().forEach(change => {
+          if (change.type === "added") {
+            const callData = change.doc.data();
+            const accept = confirm(`Incoming P2P call from @${callData.fromName || 'Creator'}. Accept?`);
+            const docRef = change.doc.ref;
+            if (accept) {
+              openTikTokModal('video-call-modal');
+              const badge = document.getElementById('call-status-badge');
+              ensureLocalMedia().then(stream => {
+                const localVid = document.getElementById('p2p-call-video-preview');
+                const remoteVid = document.getElementById('p2p-remote-video-preview');
+                if (localVid) localVid.srcObject = stream;
+                createPeerConnectionForDoc(docRef, false, remoteVid, badge);
+                docRef.update({ status: "accepted" }).catch(() => {});
+              }).catch(() => {});
+            } else {
+              docRef.update({ status: "declined" }).catch(() => {});
+            }
+          }
+        });
+      }, () => {});
+  } catch (e) {}
+}
+
+function toggleCallMute() {
+  isCallMuted = !isCallMuted;
+  if (localMediaStream) {
+    localMediaStream.getAudioTracks().forEach(track => { track.enabled = !isCallMuted; });
+  }
+  const btn = document.getElementById('call-mute-btn');
+  if (btn) btn.innerText = isCallMuted ? "🔇 Unmute" : "🎤 Mute";
+}
+
+function toggleCallVideo() {
+  isCallVideoOff = !isCallVideoOff;
+  if (localMediaStream) {
+    localMediaStream.getVideoTracks().forEach(track => { track.enabled = !isCallVideoOff; });
+  }
+  const btn = document.getElementById('call-video-btn');
+  if (btn) btn.innerText = isCallVideoOff ? "🚫 Camera Off" : "📷 Video";
+}
+
+function endCallSession() {
+  cleanupPeerConnection();
+  cleanupLocalStream();
+  isCallMuted = false;
+  isCallVideoOff = false;
+  closeTikTokModal('video-call-modal');
+  loadUgcVideoFeed();
+}
+
+function toggleFeatureMenu() { document.getElementById('feature-dropdown-menu').classList.toggle('active'); }
+function openTikTokModal(id) {
+  pauseAllFeedMedia();
+  document.getElementById(id).classList.add('active');
+  attachChatScrollIsolation();
+}
+function closeTikTokModal(id) { document.getElementById(id).classList.remove('active'); }
+function switchTab(tab) { if (tab === 'feed') loadUgcVideoFeed(); }
+function toggleEmojiDrawer() { document.getElementById('emoji-popup-drawer').classList.toggle('active'); }
+function insertEmoji(emoji) { document.getElementById('chat-box').value += emoji; document.getElementById('emoji-popup-drawer').classList.remove('active'); }
+
+function openGlobalChatTab() {
+  openTikTokModal('global-chat-modal');
+  loadModalChatMessages();
+}
+
+function startGlobalChatListener() {
+  const container = document.getElementById('chat-messages-container');
+  if (!container) return;
+
+  if (chatMessagesUnsubscribe) {
+    chatMessagesUnsubscribe();
+    chatMessagesUnsubscribe = null;
+  }
+
+  renderedChatKeys.clear();
+
+  if (!hasActiveSession()) {
+    container.innerHTML = `<div class="chat-bubble">🔒 <b>Signed Out:</b> Sign in via Profile to view and send Global Lounge chat.</div>`;
+    return;
+  }
+
+  if (!db) return;
+
+  try {
+    chatMessagesUnsubscribe = db.collection("global_lounge_messages")
+      .orderBy("createdAtMs", "desc")
+      .limit(50)
+      .onSnapshot((snapshot) => {
+        if (!hasActiveSession()) {
+          container.innerHTML = `<div class="chat-bubble">🔒 <b>Signed Out:</b> Sign in via Profile to view and send Global Lounge chat.</div>`;
+          return;
+        }
+        const wasNearBottom = isChatNearBottom(container);
+        const docs = [];
+        snapshot.forEach(doc => docs.push({ id: doc.id, data: doc.data() || {} }));
+        docs.reverse();
+
+        container.innerHTML = "";
+        renderedChatKeys.clear();
+        if (!docs.length) {
+          container.innerHTML = `<div class="chat-bubble">🟢 <b>System:</b> No messages yet. Start the conversation!</div>`;
+          return;
+        }
+        docs.forEach(entry => {
+          const msg = entry.data;
+          appendChatBubble(
+            msg.sender || "User",
+            msg.text || "",
+            msg.avatar || "",
+            msg.senderUid || "",
+            entry.id
+          );
+        });
+        if (wasNearBottom) container.scrollTop = container.scrollHeight;
+      }, (error) => {
+        console.error("Global chat listener failed:", error);
+        container.innerHTML = `<div class="chat-bubble">⚠️ Chat could not load (${escapeHtml(error.code || "error")}). Check Firestore Rules and the browser Console.</div>`;
+      });
+  } catch (error) {
+    console.error("Could not start global chat listener:", error);
+  }
+}
+
+function loadModalChatMessages() {
+  const listContainer = document.getElementById('global-modal-messages-list');
+  if (!listContainer) return;
+  attachChatScrollIsolation();
+
+  if (!hasActiveSession()) {
+    listContainer.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center; padding:16px;">🔒 You are signed out. Sign in via Profile to view Global Lounge messages.</div>`;
+    return;
+  }
+
+  if (!db) return;
+
+  db.collection("global_lounge_messages").orderBy("createdAtMs", "desc").limit(50).get().then((snapshot) => {
+    if (!hasActiveSession()) {
+      listContainer.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center; padding:16px;">🔒 You are signed out. Sign in via Profile to view Global Lounge messages.</div>`;
+      return;
+    }
+    listContainer.innerHTML = '';
+    if (snapshot.empty) {
+      listContainer.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No messages yet. Start chatting!</div>`;
+      return;
+    }
+    const docs = [];
+    snapshot.forEach(doc => {
+      const d = doc.data() || {};
+      const sortTime = d.createdAtMs || getDocMillis(d.timestamp) || 0;
+      docs.push({ data: d, sortTime });
+    });
+    docs.sort((a, b) => a.sortTime - b.sortTime);
+
+    docs.forEach(entry => {
+      const msg = entry.data;
+      const div = document.createElement('div');
+      div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff; display:flex; align-items:center; gap:8px; flex-shrink:0;";
+      const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
+      div.innerHTML = `
+        <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeHtml(msg.sender)}', '${escapeHtml(msg.avatar || '')}', '${escapeHtml(msg.senderUid || '')}')">
+          <div class="avatar-ring-img">
+            ${msg.avatar ? `<img src="${escapeHtml(msg.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(initial)}
+          </div>
+        </div>
+        <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeHtml(msg.sender)}', '${escapeHtml(msg.avatar || '')}', '${escapeHtml(msg.senderUid || '')}')">@${escapeHtml(msg.sender)}:</b> ${escapeHtml(filterOffensiveWords(msg.text))}</div>
+        <button type="button" class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="startP2pCallWithUser('${escapeHtml(msg.senderUid || '')}', '${escapeHtml(msg.sender || 'Creator')}')">📞 Call</button>
+      `;
+      listContainer.appendChild(div);
+    });
+    listContainer.scrollTop = listContainer.scrollHeight;
+  }).catch((error) => {
+    console.error("Could not load Global Lounge messages:", error);
+    listContainer.innerHTML = `<div style="font-size:.75rem;color:#fca5a5;">Chat load failed (${escapeHtml(error.code || "error")}). Check Firestore Rules.</div>`;
+  });
+}
+
+function sendModalChatMessage() {
+  const input = document.getElementById('global-modal-chat-input');
+  if (!input || !input.value.trim()) return;
+  if (!hasActiveSession()) {
+    alert("Please sign in via Profile to send messages in Global Lounge.");
+    return;
+  }
+  if (!db) { alert("Chat is unavailable because Firestore is not connected."); return; }
+
+  const text = filterOffensiveWords(input.value.trim());
+  const myName = getActiveName();
+  const myUid = getActiveUid();
+  const nowMs = Date.now();
+
+  db.collection("global_lounge_messages").add({
+    sender: myName,
+    senderUid: myUid,
+    avatar: myAvatarPhotoUrl || "",
+    text,
+    createdAtMs: nowMs,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    input.value = "";
+    loadModalChatMessages();
+  }).catch(error => {
+    console.error("Global Lounge send failed:", error);
+    alert("Message was not sent (" + (error.code || "error") + "): " + (error.message || error));
+  });
+}
+
+function sendChatMessage() {
+  const box = document.getElementById('chat-box');
+  if (!box || !box.value.trim()) return;
+  if (!hasActiveSession()) {
+    alert("Please sign in via Profile to send messages in Global Lounge.");
+    return;
+  }
+  if (!db) { alert("Chat is unavailable because Firestore is not connected."); return; }
+
+  const msg = filterOffensiveWords(box.value.trim());
+  const myName = getActiveName();
+  const myUid = getActiveUid();
+  const nowMs = Date.now();
+
+  db.collection("global_lounge_messages").add({
+    sender: myName,
+    senderUid: myUid,
+    avatar: myAvatarPhotoUrl || "",
+    text: msg,
+    createdAtMs: nowMs,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    box.value = "";
+  }).catch(error => {
+    console.error("Global Lounge send failed:", error);
+    alert("Message was not sent (" + (error.code || "error") + "): " + (error.message || error));
+  });
+}
+
+function setRadioStatus(text) {
+  const el = document.getElementById('radio-status-display');
+  if (el) el.innerText = text;
+}
+
+function clearRadioFailoverTimer() {
+  if (radioFailoverTimer) {
+    clearTimeout(radioFailoverTimer);
+    radioFailoverTimer = null;
+  }
+}
+
+function stopSynthRadio() {
+  if (radioSynthTimer) {
+    clearInterval(radioSynthTimer);
+    radioSynthTimer = null;
+  }
+}
+
+function startSynthRadio(presetKey) {
+  stopSynthRadio();
+  const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
+  const notes = preset.notes || [220.00, 261.63, 329.63, 392.00];
+  const wave = preset.wave || 'sine';
+  let step = 0;
+
+  const playCue = () => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(notes[step % notes.length], now);
+      gain.gain.setValueAtTime(0.025, now);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.58);
+      step++;
+    } catch (e) {}
+  };
+  playCue();
+  radioSynthTimer = setInterval(playCue, 4200);
+}
+
+function setupRadioAudioEvents() {
+  const audio = document.getElementById('radio-audio');
+  if (!audio || audio.dataset.bound === '1') return;
+  audio.dataset.bound = '1';
+
+  audio.addEventListener('playing', () => {
+    clearRadioFailoverTimer();
+    stopSynthRadio();
+    const preset = radioStationPresets[activeRadioPresetKey] || radioStationPresets.lofi;
+    const playBtn = document.getElementById('radio-play-btn');
+    if (playBtn) playBtn.innerText = "⏸ Pause";
+    setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${activeRadioUrlIndex + 1})`);
+  });
+
+  audio.addEventListener('error', () => {
+    if (!audio.getAttribute('src')) return;
+    const sessionAtError = radioSessionId;
+    clearRadioFailoverTimer();
+    if (sessionAtError === radioSessionId) {
+      playRadioPreset(activeRadioPresetKey, activeRadioUrlIndex + 1, sessionAtError);
+    }
+  });
+}
+
+function playRadioPreset(presetKey, urlIndex = 0, explicitSession = null) {
+  const audio = document.getElementById('radio-audio');
+  const playBtn = document.getElementById('radio-play-btn');
+  const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
+
+  if (explicitSession === null) {
+    radioSessionId++;
+  }
+  const currentSession = explicitSession !== null ? explicitSession : radioSessionId;
+
+  const wrappedIndex = urlIndex % (preset.urls.length + 1);
+  activeRadioPresetKey = presetKey;
+  activeRadioUrlIndex = wrappedIndex;
+  clearRadioFailoverTimer();
+  stopSynthRadio();
+
+  if (!audio) return;
+
+  if (wrappedIndex >= preset.urls.length) {
+    setRadioStatus(`${preset.label} • Relays busy, tap Relay`);
+    startSynthRadio(presetKey);
+    if (playBtn) playBtn.innerText = "⏸ Pause";
+    return;
+  }
+
+  const targetUrl = preset.urls[wrappedIndex];
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+  audio.src = targetUrl;
+  audio.load();
+  setRadioStatus(`Buffering ${preset.label} (Relay #${wrappedIndex + 1}/${preset.urls.length})...`);
+
+  radioFailoverTimer = setTimeout(() => {
+    if (currentSession !== radioSessionId) return;
+    if (audio.paused && audio.readyState === 0) {
+      playRadioPreset(presetKey, wrappedIndex + 1, currentSession);
+    }
+  }, 8500);
+
+  const playPromise = audio.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise.then(() => {
+      if (currentSession !== radioSessionId) return;
+      clearRadioFailoverTimer();
+      stopSynthRadio();
+      if (playBtn) playBtn.innerText = "⏸ Pause";
+      setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${wrappedIndex + 1})`);
+    }).catch((err) => {
+      if (currentSession !== radioSessionId) return;
+      if (err && err.name === 'NotAllowedError') {
+        clearRadioFailoverTimer();
+        setRadioStatus("Tap Play to allow audio playback");
+        if (playBtn) playBtn.innerText = "▶ Play";
+        return;
+      }
+      clearRadioFailoverTimer();
+      playRadioPreset(presetKey, wrappedIndex + 1, currentSession);
+    });
+  }
+}
+
+function changeRadioStation(stationKey) {
+  playRadioPreset(stationKey, 0);
+}
+
+function toggleRadio() {
+  const audio = document.getElementById('radio-audio');
+  const select = document.getElementById('radio-station-select');
+  const playBtn = document.getElementById('radio-play-btn');
+  if (!audio || !select) return;
+
+  const hasActiveSource = !!audio.getAttribute('src');
+  const isPlayingStream = !audio.paused && hasActiveSource;
+  const isPlayingSynth = !!radioSynthTimer;
+
+  if (isPlayingStream || isPlayingSynth) {
+    radioSessionId++;
+    clearRadioFailoverTimer();
+    audio.pause();
+    stopSynthRadio();
+    if (playBtn) playBtn.innerText = "▶ Play";
+    setRadioStatus("Paused");
+  } else if (hasActiveSource && audio.paused && audio.readyState >= 2) {
+    stopSynthRadio();
+    audio.play().then(() => {
+      if (playBtn) playBtn.innerText = "⏸ Pause";
+      const preset = radioStationPresets[activeRadioPresetKey] || radioStationPresets.lofi;
+      setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${activeRadioUrlIndex + 1})`);
+    }).catch(() => {
+      playRadioPreset(select.value, 0);
+    });
+  } else {
+    playRadioPreset(select.value, 0);
+  }
+}
+
+function stopRadio() {
+  const audio = document.getElementById('radio-audio');
+  const playBtn = document.getElementById('radio-play-btn');
+  radioSessionId++;
+  clearRadioFailoverTimer();
+  stopSynthRadio();
+  if (audio) {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  }
+  if (playBtn) playBtn.innerText = "▶ Play";
+  setRadioStatus("Stopped");
+}
+
+function startGlobalHudSync() {
+  if (hudUsersUnsubscribe) {
+    hudUsersUnsubscribe();
+    hudUsersUnsubscribe = null;
+  }
+  const hudEl = document.getElementById('top-hud-count');
+  if (!db) {
+    if (hudEl) hudEl.innerText = "0";
+    return;
+  }
+
+  try {
+    hudUsersUnsubscribe = db.collection("users").limit(100).onSnapshot((snapshot) => {
+      let activeCount = 0;
+      const seenUids = new Set();
+      snapshot.forEach(docSnap => {
+        const user = docSnap.data() || {};
+        const uid = user.uid || docSnap.id;
+        if (!uid || seenUids.has(uid)) return;
+        if (isUserRecentlyActive(user)) {
+          seenUids.add(uid);
+          activeCount++;
+        }
+      });
+      if (hudEl) hudEl.innerText = String(activeCount);
+    }, () => {
+      if (hudEl) hudEl.innerText = "0";
+    });
+  } catch (e) {
+    if (hudEl) hudEl.innerText = "0";
+  }
+}
+
+function triggerAction(action) {
+  pauseAllFeedMedia();
+  const preview = document.getElementById('preview-area');
+  if (action === 'jukebox') {
+    const chipsHtml = jukeboxQuickPicks.map(p =>
+      `<button type="button" class="jukebox-chip-btn" onclick="loadQuickJukeboxTrack('${p.url}')">${escapeHtml(p.label)}</button>`
+    ).join('');
+    preview.innerHTML = `
+      <div class="media-placeholder">
+        🎵 <b>Enhanced YouTube Jukebox</b>
+        <div style="font-size:0.68rem; color:#a1a1aa; margin-top:2px;">Paste a YouTube link or tap a preset channel</div>
+        <div class="jukebox-preset-chips">${chipsHtml}</div>
+        <input type="text" id="song-link-input" class="input-field" style="margin-top:8px;" placeholder="Paste YouTube URL or 11-char video ID...">
+        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="playYouTubeTrack()">▶ Play</button>
+          <button type="button" class="btn btn-secondary" id="jukebox-loop-btn" onclick="toggleJukeboxLoop()">🔁 Loop: Off</button>
+          <button type="button" class="btn btn-secondary" onclick="clearJukeboxStage()">⏹ Clear</button>
+        </div>
+        <div id="youtube-player-frame" style="margin-top:10px; height:170px; background:#000; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#71717a; font-size:0.75rem;">
+          No track loaded yet
+        </div>
+        <div id="jukebox-history-bar" style="margin-top:8px; display:flex; flex-direction:column; gap:4px; text-align:left;"></div>
+      </div>
+    `;
+    renderJukeboxHistory();
+  }
+}
+
+function extractYouTubeId(rawUrl) {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  const match = trimmed.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return match ? match[1] : null;
+}
+
+function loadQuickJukeboxTrack(url) {
+  const input = document.getElementById('song-link-input');
+  if (input) input.value = url;
+  playYouTubeTrack();
+}
+
+function toggleJukeboxLoop() {
+  jukeboxLoopEnabled = !jukeboxLoopEnabled;
+  const btn = document.getElementById('jukebox-loop-btn');
+  if (btn) btn.innerText = jukeboxLoopEnabled ? "🔁 Loop: On" : "🔁 Loop: Off";
+  const currentInput = document.getElementById('song-link-input');
+  if (currentInput && extractYouTubeId(currentInput.value)) {
+    playYouTubeTrack();
+  }
+}
+
+function clearJukeboxStage() {
+  const frame = document.getElementById('youtube-player-frame');
+  const input = document.getElementById('song-link-input');
+  if (frame) {
+    frame.innerHTML = "Track cleared";
+  }
+  if (input) input.value = "";
+}
+
+function renderJukeboxHistory() {
+  const histEl = document.getElementById('jukebox-history-bar');
+  if (!histEl || jukeboxHistory.length === 0) return;
+  histEl.innerHTML = `<div style="font-size:0.65rem; color:var(--accent-cyan); font-weight:bold;">Recent Tracks:</div>` +
+    jukeboxHistory.slice(0, 3).map(id =>
+      `<button type="button" style="background:rgba(255,255,255,0.06); border:1px solid #27272a; color:#e4e4e7; padding:4px 8px; border-radius:6px; font-size:0.66rem; text-align:left; cursor:pointer;" onclick="playYouTubeById('${id}')">▶ YouTube ID: ${id}</button>`
+    ).join('');
+}
+
+function playYouTubeById(videoId) {
+  const frame = document.getElementById('youtube-player-frame');
+  if (!frame || !videoId) return;
+  const loopParam = jukeboxLoopEnabled ? `&loop=1&playlist=${videoId}` : '';
+  frame.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1${loopParam}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  jukeboxHistory = [videoId, ...jukeboxHistory.filter(x => x !== videoId)].slice(0, 6);
+  renderJukeboxHistory();
+}
+
+function playYouTubeTrack() {
+  const input = document.getElementById('song-link-input');
+  const rawUrl = input ? input.value : '';
+  const videoId = extractYouTubeId(rawUrl);
+  if (videoId) {
+    playYouTubeById(videoId);
+  } else {
+    alert("Please enter a valid YouTube link or 11-character video ID.");
+  }
+}
+
+function saveProfileDetails() {
+  if (isExplicitlySignedOut && !getActiveUid()) {
+    ensureDeviceUser();
+  }
+  const name = document.getElementById('edit-name').value.trim();
+  const bio = document.getElementById('edit-bio').value.trim();
+  const region = document.getElementById('edit-region').value.trim();
+  const age = document.getElementById('edit-age').value.trim();
+
+  if (name) safeStorageSet('vibepulse_name', name);
+  safeStorageSet('vibepulse_bio', bio);
+  safeStorageSet('vibepulse_region', region);
+  safeStorageSet('vibepulse_age', age);
+
+  renderAllAvatars();
+  syncUserProfileToDb();
+  startPresenceHeartbeat();
+  startPkInviteListener();
+  startCallInviteListener();
+  startGlobalChatListener();
+  loadModalChatMessages();
+  closeTikTokModal('profile-modal');
+  alert("Profile dashboard updated!");
+}
+
+function openVoiceTranslatorModal() { openTikTokModal('voice-translator-modal'); }
+
+function updateLiveTranslationPreview() {
+  const input = document.getElementById('translator-input-text');
+  const preview = document.getElementById('translator-output-preview');
+  const langSelect = document.getElementById('target-lang-select');
+  const lang = langSelect ? langSelect.value : 'vi';
+  if (!input || !preview) return;
+  const text = input.value.trim();
+  if (!text) {
+    preview.innerText = "";
+    return;
+  }
+
+  preview.innerText = "Translating...";
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${encodeURIComponent(lang)}`;
+  fetch(url)
+    .then(res => res.ok ? res.json() : Promise.reject(new Error("Translation HTTP error")))
+    .then(data => {
+      if (data && data.responseData && data.responseData.translatedText) {
+        preview.innerText = data.responseData.translatedText;
+      } else {
+        preview.innerText = text;
+      }
+    })
+    .catch(() => {
+      preview.innerText = text;
+    });
+}
+
+function toggleInteractiveMicRecording() {
+  const btn = document.getElementById('mic-record-action-btn');
+  const input = document.getElementById('translator-input-text');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRec) {
+    alert("Speech recognition is not supported on this device.");
+    return;
+  }
+
+  const recognition = new SpeechRec();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  if (btn) btn.innerText = "⏹️ Listening...";
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    if (input) {
+      input.value = transcript;
+      updateLiveTranslationPreview();
+    }
+  };
+
+  recognition.onend = () => {
+    if (btn) btn.innerText = "🎙️ Record Speech";
+  };
+
+  recognition.onerror = () => {
+    if (btn) btn.innerText = "🎙️ Record Speech";
+  };
+
+  recognition.start();
+}
+
+function submitVoiceTranslation() {
+  const preview = document.getElementById('translator-output-preview');
+  if (!preview) return;
+  document.getElementById('chat-box').value = preview.innerText;
+  closeTikTokModal('voice-translator-modal');
+}
+
+function handleBackNavigation() {
+  pauseAllFeedMedia();
+  document.querySelectorAll('.tiktok-modal.active').forEach(m => m.classList.remove('active'));
+  document.getElementById('feature-dropdown-menu').classList.remove('active');
+  const laughMenu = document.getElementById('laugh-popout-menu');
+  if (laughMenu) laughMenu.classList.remove('active');
+  cleanupPeerConnection();
+  cleanupLocalStream();
+  const preview = document.getElementById('preview-area');
+  if (preview) {
+    preview.innerHTML = '<div class="video-feed-container" id="ugc-video-feed"></div>';
+    loadUgcVideoFeed();
+  }
+}
+</script>
+</body>
+</html>
