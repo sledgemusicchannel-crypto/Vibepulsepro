@@ -1,41 +1,25 @@
 {
-  "id": "/Vibepulsepro/",
   "name": "VibePulse LIVE",
   "short_name": "VibePulse",
-  "description": "VibePulse LIVE short video feed, live PK battles, global lounge chat, radio, and YouTube jukebox.",
-  "start_url": "./",
-  "scope": "./",
+  "id": "/Vibepulsepro/",
+  "start_url": "/Vibepulsepro/",
+  "scope": "/Vibepulsepro/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d0d10",
-  "theme_color": "#0d0d10",
-  "categories": ["social", "entertainment"],
+  "background_color": "#050505",
+  "theme_color": "#050505",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "./screenshot-mobile.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
-      "form_factor": "narrow"
+      "purpose": "any maskable"
     }
   ]
 }
