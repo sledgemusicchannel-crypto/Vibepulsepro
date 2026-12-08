@@ -22,6 +22,7 @@
   --accent-pink: #fe2c55;
   --accent-cyan: #25f4ee;
   --accent-green: #22c55e;
+  --accent-gold: #facc15;
   --text-light: #ffffff;
   --text-muted: #a1a1aa;
 }
@@ -1070,6 +1071,7 @@ html, body {
 .btn-primary { background: var(--accent-pink); color: white; }
 .btn-secondary { background: #27272a; color: white; }
 .btn-danger { background: #ef4444; color: white; }
+.btn-gold { background: linear-gradient(135deg, #eab308, #facc15); color: #09090b; font-weight: 800; }
 .input-field {
   width: 100%;
   padding: 10px;
@@ -1080,6 +1082,17 @@ html, body {
   font-size: 0.8rem;
   pointer-events: auto !important;
   outline: none;
+}
+
+.wallet-banner-box {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(254, 44, 85, 0.14));
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
 .gift-categories-bar {
@@ -1137,6 +1150,7 @@ html, body {
 .free-gift-icon { font-size: 1.4rem; }
 .free-gift-name { font-size: 0.75rem; font-weight: bold; color: #fff; }
 .free-gift-tag { font-size: 0.62rem; color: var(--accent-green); font-weight: bold; }
+.coin-cost-tag { font-size: 0.62rem; color: var(--accent-gold); font-weight: 800; }
 
 #effect-overlay {
   position: fixed;
@@ -1187,7 +1201,7 @@ html, body {
     <button type="button" class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
     <button type="button" class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
     <button type="button" class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
-    <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🎁 Free Roses, Coins &amp; Gifts (<span id="menu-rose-count">0</span>)</button>
+    <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🪙 Coins (<span id="menu-coin-count">100</span>) &amp; 🎁 Free Gifts (<span id="menu-rose-count">0</span>)</button>
     <button type="button" class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
     <button type="button" class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
 
@@ -1264,6 +1278,7 @@ html, body {
           <button type="button" class="emoji-item" onclick="insertEmoji('🔥')">🔥 fire</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('❤️')">❤️ heart</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🌹')">🌹 rose</button>
+          <button type="button" class="emoji-item" onclick="insertEmoji('🪙')">🪙 coin</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🚀')">🚀 rocket</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🎉')">🎉 party</button>
           <button type="button" class="emoji-item" onclick="playLaughAndInsert('😂', 'hahaaha')">😂 hahaaha</button>
@@ -1274,7 +1289,6 @@ html, body {
           <button type="button" class="emoji-item" onclick="playLaughAndInsert('😈', 'hehehe')">😈 hehehe</button>
           <button type="button" class="emoji-item" onclick="playLaughAndInsert('👁️', 'i_see_you')">👁️ i see you</button>
           <button type="button" class="emoji-item" onclick="insertEmoji('🎶')">🎶 music</button>
-          <button type="button" class="emoji-item" onclick="insertEmoji('✨')">✨ sparkle</button>
         </div>
       </div>
       <button type="submit" class="chat-send-btn">Send</button>
@@ -1283,31 +1297,46 @@ html, body {
 
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" onclick="switchTab('feed')">🏠<span>Home</span></button>
-    <button type="button" class="nav-item" onclick="openFreeGiftsModal()">🎁<span>Gifts</span></button>
+    <button type="button" class="nav-item" onclick="openFreeGiftsModal()">🪙<span>Coins &amp; Gifts</span></button>
     <button type="button" class="btn-plus-tiktok" onclick="openTikTokModal('plus-modal')" aria-label="Create Content"><span class="btn-plus-icon">+</span></button>
     <button type="button" class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
     <button type="button" class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
   </nav>
 </div>
 
-<!-- Free Friendly Roses, Coins & Gifts Modal -->
+<!-- Virtual Coins & Free Gifts Modal -->
 <div class="tiktok-modal" id="free-gifts-modal" onclick="if(event.target === this) closeTikTokModal('free-gifts-modal')">
   <div class="modal-body-container">
     <div class="modal-header">
-      <span>🎁 Free Friendly Roses, Coins &amp; Gifts</span>
+      <span>🪙 Virtual Coins &amp; Gifts</span>
       <span class="modal-close" onclick="closeTikTokModal('free-gifts-modal')">✕</span>
     </div>
-    <p style="font-size:0.72rem; color:#a1a1aa;">100% free fun chat &amp; stream gifts with sound effects—no real money or cash-out.</p>
+
+    <div class="wallet-banner-box">
+      <div>
+        <div style="font-size:0.65rem; color:#d4d4d8;">Virtual Coin Balance</div>
+        <div style="font-size:1.05rem; font-weight:900; color:var(--accent-gold);">🪙 <span id="modal-coin-balance">100</span> Coins</div>
+      </div>
+      <button type="button" class="btn btn-gold" style="padding:7px 11px; font-size:0.7rem;" onclick="claimFreeBonusCoins(50)">+50 Free Coins</button>
+    </div>
+
+    <p style="font-size:0.72rem; color:#a1a1aa;">Send free gifts or spend virtual coins on coin packs &amp; special gifts (no real money or cash-out).</p>
+
     <div class="gift-categories-bar">
       <button type="button" class="gift-cat-pill active" onclick="filterGiftCategory('all', this)">All</button>
+      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('coins', this)">🪙 Virtual Coins</button>
       <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('roses', this)">🌹 Roses</button>
-      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('coins', this)">🪙 Coins</button>
       <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('animals', this)">🐾 Animals &amp; Birds</button>
       <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('rides', this)">🚗 Cars &amp; Jets</button>
       <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('villas', this)">🏡 Villas</button>
     </div>
+
     <div class="free-gifts-grid" id="free-gifts-picker-grid"></div>
-    <button type="button" class="btn btn-primary" onclick="sendFreeRose('Classic Rose', '🌹', 'rose'); closeTikTokModal('free-gifts-modal');">🌹 Quick Send Free Rose</button>
+
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-gold" style="flex:1;" onclick="sendVirtualCoinPack(25, '🪙', 'coin'); closeTikTokModal('free-gifts-modal');">🪙 Send 25 Coins</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="sendFreeRose('Classic Rose', '🌹', 'rose', 0); closeTikTokModal('free-gifts-modal');">🌹 Free Rose</button>
+    </div>
   </div>
 </div>
 
@@ -1489,7 +1518,7 @@ html, body {
 
       <div style="display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.75rem;" id="visited-follow-btn" onclick="toggleFollowVisitedUser()">Follow</button>
-        <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🎁 Free Gifts</button>
+        <button type="button" class="btn btn-gold" style="padding:6px 12px; font-size:0.75rem;" onclick="openFreeGiftsModal()">🪙 Coins &amp; Gifts</button>
         <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="startP2pCallWithUser(currentVisitedUser.uid, currentVisitedUser.name)">📞 Call</button>
       </div>
     </div>
@@ -1515,10 +1544,11 @@ html, body {
       <strong style="color:#fff; font-size:1.05rem; display:block; margin-top:2px;" id="profile-card-name">Guest</strong>
       <div style="font-size:0.72rem; color:#a1a1aa;" id="profile-card-uid">ID: -</div>
 
-      <div style="display: flex; justify-content: center; gap: 14px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
+      <div style="display: flex; justify-content: center; gap: 12px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
+        <div><div style="font-weight: bold; font-size: 0.88rem; color: var(--accent-gold);" id="stat-coins">100</div><div style="font-size: 0.62rem; color: #a1a1aa;">Coins 🪙</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-following">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-visitors">1</div><div style="font-size: 0.62rem; color: #a1a1aa;">Visitors 👁️</div></div>
-        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Free Gifts 🎁</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Gifts 🎁</div></div>
       </div>
     </div>
 
@@ -1546,6 +1576,7 @@ html, body {
 <script>
 const APP_BASE_PATH = "/Vibepulsepro";
 const APP_ORIGIN_URL = "https://sledgemusicchannel-crypto.github.io/Vibepulsepro/";
+const DEFAULT_VIRTUAL_COINS = 100;
 
 const firebaseConfig = {
   apiKey: "AIzaSyB6Ikc36xV6Mh74kx6JYtyZVgcF0Hne6Qc",
@@ -1575,6 +1606,7 @@ let chatMessagesUnsubscribe = null, pkInviteUnsubscribe = null, callInviteUnsubs
 let activeCommentVideoId = null, currentActivePostId = null, currentShareUrl = "";
 let currentLoveCount = 0;
 let currentRoseCount = 0;
+let currentCoinsCount = DEFAULT_VIRTUAL_COINS;
 let myVisitorsCount = 1;
 let myAvatarPhotoUrl = "";
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "", visitors: 1 };
@@ -1600,20 +1632,22 @@ const renderedChatKeys = new Set();
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
 const freeFriendlyGifts = [
-  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', cat: 'roses', vibe: 'Friendly Rose', sound: 'rose' },
-  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', cat: 'roses', vibe: 'Sweet Vibe', sound: 'blossom' },
-  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', cat: 'roses', vibe: 'Good Energy', sound: 'cheer' },
-  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', cat: 'roses', vibe: 'Warm Hug', sound: 'hug' },
-  { id: 'gold_coins', name: 'Fun Coin Pack', icon: '🪙', cat: 'coins', vibe: 'Free Coins', sound: 'coin' },
-  { id: 'money_bag', name: 'Joy Sack', icon: '💰', cat: 'coins', vibe: 'Play Money', sound: 'jackpot' },
-  { id: 'lucky_panda', name: 'Lucky Panda', icon: '🐼', cat: 'animals', vibe: 'Cute Animal', sound: 'panda' },
-  { id: 'golden_eagle', name: 'Sky Eagle', icon: '🦅', cat: 'animals', vibe: 'Cool Bird', sound: 'eagle' },
-  { id: 'tropical_parrot', name: 'Tropical Bird', icon: '🦜', cat: 'animals', vibe: 'Island Bird', sound: 'parrot' },
-  { id: 'fox_pal', name: 'Foxy Buddy', icon: '🦊', cat: 'animals', vibe: 'Fun Animal', sound: 'fox' },
-  { id: 'sports_car', name: 'Turbo Car', icon: '🏎️', cat: 'rides', vibe: 'Fast Ride', sound: 'car' },
-  { id: 'private_jet', name: 'Sky Jet', icon: '✈️', cat: 'rides', vibe: 'First Class', sound: 'jet' },
-  { id: 'dream_villa', name: 'Sunset Villa', icon: '🏡', cat: 'villas', vibe: 'Dream Home', sound: 'villa' },
-  { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Getaway', sound: 'island' }
+  { id: 'coin_pack_25', name: '25 Coin Drop', icon: '🪙', cat: 'coins', vibe: 'Virtual Coins', sound: 'coin', coinReward: 25, coinCost: 0 },
+  { id: 'coin_pack_100', name: '100 Coin Vault', icon: '💰', cat: 'coins', vibe: 'Virtual Coins', sound: 'jackpot', coinReward: 100, coinCost: 0 },
+  { id: 'vip_coin_gift_10', name: 'Golden Coin Gift', icon: '🟡', cat: 'coins', vibe: '10 Coins', sound: 'coin', coinReward: 0, coinCost: 10 },
+  { id: 'vip_coin_gift_50', name: 'Treasure Chest', icon: '👑', cat: 'coins', vibe: '50 Coins', sound: 'jackpot', coinReward: 0, coinCost: 50 },
+  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', cat: 'roses', vibe: 'Free Gift', sound: 'rose', coinReward: 0, coinCost: 0 },
+  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', cat: 'roses', vibe: 'Free Gift', sound: 'blossom', coinReward: 0, coinCost: 0 },
+  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', cat: 'roses', vibe: 'Free Gift', sound: 'cheer', coinReward: 0, coinCost: 0 },
+  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', cat: 'roses', vibe: 'Free Gift', sound: 'hug', coinReward: 0, coinCost: 0 },
+  { id: 'lucky_panda', name: 'Lucky Panda', icon: '🐼', cat: 'animals', vibe: 'Free Gift', sound: 'panda', coinReward: 0, coinCost: 0 },
+  { id: 'golden_eagle', name: 'Sky Eagle', icon: '🦅', cat: 'animals', vibe: 'Free Gift', sound: 'eagle', coinReward: 0, coinCost: 0 },
+  { id: 'tropical_parrot', name: 'Tropical Bird', icon: '🦜', cat: 'animals', vibe: 'Free Gift', sound: 'parrot', coinReward: 0, coinCost: 0 },
+  { id: 'fox_pal', name: 'Foxy Buddy', icon: '🦊', cat: 'animals', vibe: 'Free Gift', sound: 'fox', coinReward: 0, coinCost: 0 },
+  { id: 'sports_car', name: 'Turbo Car', icon: '🏎️', cat: 'rides', vibe: '20 Coins', sound: 'car', coinReward: 0, coinCost: 20 },
+  { id: 'private_jet', name: 'Sky Jet', icon: '✈️', cat: 'rides', vibe: '40 Coins', sound: 'jet', coinReward: 0, coinCost: 40 },
+  { id: 'dream_villa', name: 'Sunset Villa', icon: '🏡', cat: 'villas', vibe: '75 Coins', sound: 'villa', coinReward: 0, coinCost: 75 },
+  { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Free Gift', sound: 'island', coinReward: 0, coinCost: 0 }
 ];
 
 const radioStationPresets = {
@@ -1967,6 +2001,8 @@ function loadPersistedCounters() {
   const uid = getActiveUid() || "guest";
   currentLoveCount = parseInt(safeStorageGet('vibepulse_loves_' + uid) || '0', 10) || 0;
   currentRoseCount = parseInt(safeStorageGet('vibepulse_roses_' + uid) || '0', 10) || 0;
+  const savedCoins = safeStorageGet('vibepulse_coins_' + uid);
+  currentCoinsCount = savedCoins !== null ? (parseInt(savedCoins, 10) || 0) : DEFAULT_VIRTUAL_COINS;
   myVisitorsCount = parseInt(safeStorageGet('vibepulse_visitors_' + uid) || '1', 10) || 1;
   myAvatarPhotoUrl = safeStorageGet('vibepulse_avatar') || "";
 }
@@ -1975,15 +2011,22 @@ function renderCounters() {
   const uid = getActiveUid() || "guest";
   safeStorageSet('vibepulse_loves_' + uid, String(currentLoveCount));
   safeStorageSet('vibepulse_roses_' + uid, String(currentRoseCount));
+  safeStorageSet('vibepulse_coins_' + uid, String(currentCoinsCount));
   safeStorageSet('vibepulse_visitors_' + uid, String(myVisitorsCount));
 
   const leftLove = document.getElementById('left-love-counter-display');
   const menuRose = document.getElementById('menu-rose-count');
+  const menuCoin = document.getElementById('menu-coin-count');
+  const modalCoin = document.getElementById('modal-coin-balance');
+  const profCoin = document.getElementById('stat-coins');
   const profRose = document.getElementById('stat-roses');
   const profVisitors = document.getElementById('stat-visitors');
 
   if (leftLove) leftLove.innerText = String(currentLoveCount);
   if (menuRose) menuRose.innerText = String(currentRoseCount);
+  if (menuCoin) menuCoin.innerText = String(currentCoinsCount);
+  if (modalCoin) modalCoin.innerText = String(currentCoinsCount);
+  if (profCoin) profCoin.innerText = String(currentCoinsCount);
   if (profRose) profRose.innerText = String(currentRoseCount);
   if (profVisitors) profVisitors.innerText = String(myVisitorsCount);
 }
@@ -2173,43 +2216,124 @@ function renderFreeGiftsPicker() {
     const card = document.createElement('div');
     card.className = 'free-gift-card';
     card.onclick = () => {
-      sendFreeRose(gift.name, gift.icon, gift.sound);
+      if (gift.coinReward && gift.coinReward > 0) {
+        claimFreeBonusCoins(gift.coinReward, gift.name, gift.icon);
+      } else {
+        sendFreeRose(gift.name, gift.icon, gift.sound, gift.coinCost || 0);
+      }
       closeTikTokModal('free-gifts-modal');
     };
+
+    let tagHtml = `<div class="free-gift-tag">FREE 🔊 • ${gift.vibe}</div>`;
+    if (gift.coinReward && gift.coinReward > 0) {
+      tagHtml = `<div class="coin-cost-tag">+${gift.coinReward} COINS 🔊 • Claim</div>`;
+    } else if (gift.coinCost && gift.coinCost > 0) {
+      tagHtml = `<div class="coin-cost-tag">🪙 ${gift.coinCost} Coins 🔊 • Send</div>`;
+    }
+
     card.innerHTML = `
       <div class="free-gift-icon">${gift.icon}</div>
       <div class="free-gift-name">${gift.name}</div>
-      <div class="free-gift-tag">FREE 🔊 • ${gift.vibe}</div>
+      ${tagHtml}
     `;
     grid.appendChild(card);
   });
 }
 
 function openFreeGiftsModal() {
+  renderCounters();
   renderFreeGiftsPicker();
   openTikTokModal('free-gifts-modal');
 }
 
-function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = "rose") {
+function syncCoinsToDb(uid) {
+  if (!db || !uid || isExplicitlySignedOut) return;
+  db.collection("users").doc(uid).set({
+    uid: uid,
+    isOnline: true,
+    coinsBalance: currentCoinsCount,
+    rosesSent: currentRoseCount,
+    lastActive: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).catch(() => {});
+}
+
+function claimFreeBonusCoins(amount = 50, packName = "Free Coin Pack", icon = "🪙") {
+  currentCoinsCount += amount;
+  renderCounters();
+  playGiftSound('jackpot');
+  triggerScreenEffect(`${icon} +${amount} Coins`);
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
+  const myName = getActiveName();
+  const msgText = `${icon} claimed +${amount} virtual coins (${packName})!`;
+
+  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
+  syncCoinsToDb(myUid);
+
+  if (db) {
+    db.collection("global_lounge_messages").add({
+      sender: myName,
+      senderUid: myUid,
+      avatar: myAvatarPhotoUrl || "",
+      text: msgText,
+      createdAtMs: Date.now(),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => {});
+  }
+}
+
+function sendVirtualCoinPack(amount = 25, icon = "🪙", soundKey = "coin") {
+  if (currentCoinsCount < amount) {
+    alert(`Not enough virtual coins (${currentCoinsCount} available). Tap "+50 Free Coins" to add more!`);
+    return;
+  }
+  currentCoinsCount -= amount;
   currentRoseCount++;
   renderCounters();
   playGiftSound(soundKey);
-  triggerScreenEffect(giftIcon);
+  triggerScreenEffect(`${icon} ${amount} Coins`);
   const targetName = (currentVisitedUser && currentVisitedUser.name) ? currentVisitedUser.name : "everyone";
   const myUid = getActiveUid() || ensureDeviceUser().uid;
   const myName = getActiveName();
-  const msgText = `${giftIcon} sent a free ${giftName} to @${targetName}!`;
+  const msgText = `${icon} sent ${amount} virtual coins to @${targetName}!`;
 
   appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
+  syncCoinsToDb(myUid);
 
   if (db) {
-    db.collection("users").doc(myUid).set({
-      uid: myUid,
-      isOnline: true,
-      rosesSent: firebase.firestore.FieldValue.increment(1),
-      lastActive: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true }).catch(() => {});
+    db.collection("global_lounge_messages").add({
+      sender: myName,
+      senderUid: myUid,
+      avatar: myAvatarPhotoUrl || "",
+      text: msgText,
+      createdAtMs: Date.now(),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => {});
+  }
+}
 
+function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = "rose", coinCost = 0) {
+  if (coinCost > 0 && currentCoinsCount < coinCost) {
+    alert(`"${giftName}" costs ${coinCost} virtual coins (you have ${currentCoinsCount}). Tap "+50 Free Coins" or pick a FREE gift!`);
+    return;
+  }
+  if (coinCost > 0) {
+    currentCoinsCount -= coinCost;
+  }
+  currentRoseCount++;
+  renderCounters();
+  playGiftSound(soundKey);
+  triggerScreenEffect(coinCost > 0 ? `${giftIcon} -${coinCost}🪙` : giftIcon);
+  const targetName = (currentVisitedUser && currentVisitedUser.name) ? currentVisitedUser.name : "everyone";
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
+  const myName = getActiveName();
+  const msgText = coinCost > 0
+    ? `${giftIcon} sent ${giftName} (${coinCost} coins) to @${targetName}!`
+    : `${giftIcon} sent a free ${giftName} to @${targetName}!`;
+
+  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
+  syncCoinsToDb(myUid);
+
+  if (db) {
     db.collection("global_lounge_messages").add({
       sender: myName,
       senderUid: myUid,
@@ -2353,6 +2477,9 @@ function syncUserProfileToDb() {
       if (typeof data.rosesSent === "number") {
         currentRoseCount = Math.max(currentRoseCount, data.rosesSent);
       }
+      if (typeof data.coinsBalance === "number") {
+        currentCoinsCount = Math.max(currentCoinsCount, data.coinsBalance);
+      }
       if (typeof data.visitorsCount === "number") {
         myVisitorsCount = Math.max(myVisitorsCount, data.visitorsCount);
       }
@@ -2370,6 +2497,7 @@ function syncUserProfileToDb() {
       age: age,
       avatar: myAvatarPhotoUrl || "",
       lovesCount: currentLoveCount,
+      coinsBalance: currentCoinsCount,
       visitorsCount: myVisitorsCount,
       isOnline: !document.hidden && navigator.onLine,
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
@@ -2549,6 +2677,7 @@ function handleUserSignOut() {
   myAvatarPhotoUrl = "";
   currentLoveCount = 0;
   currentRoseCount = 0;
+  currentCoinsCount = DEFAULT_VIRTUAL_COINS;
   myVisitorsCount = 1;
   updateMyOnlineBadgeVisual(false);
   renderAllAvatars();
@@ -2722,7 +2851,7 @@ function loadUgcVideoFeed() {
               <div class="video-caption">${escapeHtml(safeCaption)}</div>
             </div>
             <div class="video-side-actions">
-              <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
+              <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🪙<span>Coins &amp; Gifts</span></button>
               <button type="button" class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
               <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
             </div>
@@ -2814,10 +2943,10 @@ function renderSampleFeed(container) {
           <div class="video-author-name" onclick="openVisitedUserProfile('VibePulse_Official', '', 'sys_1')">@VibePulse_Official • Welcome Clip</div>
           <button type="button" class="follow-action-btn" onclick="toggleFollowUser('VibePulse_Official', this)">Follow</button>
         </div>
-        <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send free gifts 🎁. #VibePulse</div>
+        <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send coins &amp; gifts 🪙🎁. #VibePulse</div>
       </div>
       <div class="video-side-actions">
-        <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🎁<span>Free Gifts</span></button>
+        <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🪙<span>Coins &amp; Gifts</span></button>
         <button type="button" class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
         <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
       </div>
