@@ -1,10 +1,12 @@
 {
+  "id": "/Vibepulsepro/",
   "name": "VibePulse LIVE",
   "short_name": "VibePulse",
   "description": "VibePulse LIVE short video feed, live PK battles, global lounge chat, radio, and YouTube jukebox.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0d0d10",
   "theme_color": "#0d0d10",
   "categories": ["social", "entertainment"],
