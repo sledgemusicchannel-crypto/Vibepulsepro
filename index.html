@@ -1095,6 +1095,84 @@ html, body {
   gap: 8px;
 }
 
+.bonus-rose-banner {
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0.55), rgba(69, 10, 10, 0.45));
+  border: 1px solid rgba(254, 44, 85, 0.35);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.68rem;
+}
+
+.coin-packs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.coin-pack-card {
+  background: #27272a;
+  border: 1.5px solid #3f3f46;
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.coin-pack-card:hover,
+.coin-pack-card.selected {
+  border-color: var(--accent-pink);
+  background: rgba(254, 44, 85, 0.14);
+}
+
+.coin-pack-card:active {
+  transform: scale(0.97);
+}
+
+.coin-pack-amount {
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.coin-pack-bonus {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--accent-gold);
+}
+
+.coin-pack-price {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #d4d4d8;
+}
+
+.detail-summary-card {
+  background: #09090b;
+  border: 1px solid #3f3f46;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.76rem;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
 .gift-categories-bar {
   display: flex;
   gap: 6px;
@@ -1201,8 +1279,8 @@ html, body {
     <button type="button" class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
     <button type="button" class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
     <button type="button" class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
-    <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🪙 Coins (<span id="menu-coin-count">100</span>) &amp; 🎁 Free Gifts (<span id="menu-rose-count">0</span>)</button>
-    <button type="button" class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile & Auth Settings</button>
+    <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🪙 Coins (<span id="menu-coin-count">100</span>) &amp; 🎁 Gifts (<span id="menu-rose-count">0</span>)</button>
+    <button type="button" class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile &amp; 20% Commission (<span id="menu-commission-count">0</span>)</button>
     <button type="button" class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
 
     <div class="menu-radio-section">
@@ -1297,45 +1375,102 @@ html, body {
 
   <nav class="bottom-nav">
     <button type="button" class="nav-item active" onclick="switchTab('feed')">🏠<span>Home</span></button>
-    <button type="button" class="nav-item" onclick="openFreeGiftsModal()">🪙<span>Coins &amp; Gifts</span></button>
+    <button type="button" class="nav-item" onclick="openFreeGiftsModal()">🪙<span>Get Coins</span></button>
     <button type="button" class="btn-plus-tiktok" onclick="openTikTokModal('plus-modal')" aria-label="Create Content"><span class="btn-plus-icon">+</span></button>
     <button type="button" class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
     <button type="button" class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
   </nav>
 </div>
 
-<!-- Virtual Coins & Free Gifts Modal -->
+<!-- Get Coins, Coin Recharge Packs & Gift Sender Modal -->
 <div class="tiktok-modal" id="free-gifts-modal" onclick="if(event.target === this) closeTikTokModal('free-gifts-modal')">
   <div class="modal-body-container">
     <div class="modal-header">
-      <span>🪙 Virtual Coins &amp; Gifts</span>
+      <span>🪙 Get Coins &amp; Send Gifts</span>
       <span class="modal-close" onclick="closeTikTokModal('free-gifts-modal')">✕</span>
     </div>
 
     <div class="wallet-banner-box">
       <div>
-        <div style="font-size:0.65rem; color:#d4d4d8;">Virtual Coin Balance</div>
+        <div style="font-size:0.65rem; color:#d4d4d8;">Your Coin Balance</div>
         <div style="font-size:1.05rem; font-weight:900; color:var(--accent-gold);">🪙 <span id="modal-coin-balance">100</span> Coins</div>
       </div>
-      <button type="button" class="btn btn-gold" style="padding:7px 11px; font-size:0.7rem;" onclick="claimFreeBonusCoins(50)">+50 Free Coins</button>
+      <div style="text-align:right;">
+        <div style="font-size:0.62rem; color:#a1a1aa;">Creator 20% Share</div>
+        <div style="font-size:0.78rem; font-weight:800; color:var(--accent-cyan);">+🪙 <span id="modal-commission-balance">0</span></div>
+      </div>
     </div>
 
-    <p style="font-size:0.72rem; color:#a1a1aa;">Send free gifts or spend virtual coins on coin packs &amp; special gifts (no real money or cash-out).</p>
-
-    <div class="gift-categories-bar">
-      <button type="button" class="gift-cat-pill active" onclick="filterGiftCategory('all', this)">All</button>
-      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('coins', this)">🪙 Virtual Coins</button>
-      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('roses', this)">🌹 Roses</button>
-      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('animals', this)">🐾 Animals &amp; Birds</button>
-      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('rides', this)">🚗 Cars &amp; Jets</button>
-      <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('villas', this)">🏡 Villas</button>
+    <div class="bonus-rose-banner">
+      <div>
+        <div style="font-weight:800; color:#fff;">🌹 Bonus Roses &amp; Coins on Recharge</div>
+        <div style="color:#fca5a5;">Tap any coin pack to open details &amp; buy via Google Play Billing</div>
+      </div>
+      <span style="font-size:1.3rem;">🌹x3</span>
     </div>
 
-    <div class="free-gifts-grid" id="free-gifts-picker-grid"></div>
+    <div style="font-size:0.74rem; font-weight:800; color:#fff;">Recharge Coin Packs (Tap to View Details &amp; Buy)</div>
+    <div class="coin-packs-grid" id="coin-packs-grid"></div>
+
+    <div style="border-top:1px solid #27272a; padding-top:8px;">
+      <div style="font-size:0.74rem; font-weight:800; color:#fff; margin-bottom:6px;">🎁 Send Coins or Gifts to Creator</div>
+      <div class="gift-categories-bar">
+        <button type="button" class="gift-cat-pill active" onclick="filterGiftCategory('all', this)">All</button>
+        <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('coins', this)">🪙 Coin Gifts</button>
+        <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('roses', this)">🌹 Roses</button>
+        <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('animals', this)">🐾 Animals</button>
+        <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('rides', this)">🚗 Cars &amp; Jets</button>
+        <button type="button" class="gift-cat-pill" onclick="filterGiftCategory('villas', this)">🏡 Villas</button>
+      </div>
+      <div class="free-gifts-grid" id="free-gifts-picker-grid" style="margin-top:8px;"></div>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="openSelectedCoinDetailModal()">💳 View Selected Coin Pack &amp; Buy</button>
+  </div>
+</div>
+
+<!-- Dedicated Coin Pack Details & Google Play Billing Purchase Window -->
+<div class="tiktok-modal" id="coin-purchase-detail-modal" onclick="if(event.target === this) closeTikTokModal('coin-purchase-detail-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>💳 Coin Pack Details &amp; Billing</span>
+      <span class="modal-close" onclick="closeTikTokModal('coin-purchase-detail-modal')">✕</span>
+    </div>
+
+    <div class="detail-summary-card">
+      <div class="detail-row">
+        <span style="color:#a1a1aa;">Selected Pack</span>
+        <strong id="detail-pack-title" style="color:#fff;">5 + 13 Coins</strong>
+      </div>
+      <div class="detail-row">
+        <span style="color:#a1a1aa;">Base Coins + Bonus</span>
+        <strong id="detail-pack-breakdown" style="color:var(--accent-gold);">5 + 13 bonus</strong>
+      </div>
+      <div class="detail-row">
+        <span style="color:#a1a1aa;">Total Coins Credited</span>
+        <strong id="detail-pack-total" style="color:var(--accent-green); font-size:0.92rem;">🪙 18 Coins</strong>
+      </div>
+      <div class="detail-row">
+        <span style="color:#a1a1aa;">Creator Commission (20%)</span>
+        <strong id="detail-pack-commission" style="color:var(--accent-cyan);">+3.6 Coins (20%)</strong>
+      </div>
+      <div class="detail-row">
+        <span style="color:#a1a1aa;">Price</span>
+        <strong id="detail-pack-price" style="color:#fff;">₫2,000</strong>
+      </div>
+      <div class="detail-row">
+        <span style="color:#a1a1aa;">Google Play SKU</span>
+        <code id="detail-pack-sku" style="color:#e4e4e7; font-size:0.7rem;">vibepulse_coins_5_13</code>
+      </div>
+    </div>
+
+    <div id="billing-environment-status" style="background:#09090b; border:1px solid #27272a; border-radius:8px; padding:8px; font-size:0.68rem; color:#a1a1aa;">
+      Checking Google Play Billing (`https://play.google.com/billing`) availability...
+    </div>
 
     <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-gold" style="flex:1;" onclick="sendVirtualCoinPack(25, '🪙', 'coin'); closeTikTokModal('free-gifts-modal');">🪙 Send 25 Coins</button>
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="sendFreeRose('Classic Rose', '🌹', 'rose', 0); closeTikTokModal('free-gifts-modal');">🌹 Free Rose</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" id="confirm-play-billing-btn" onclick="purchaseSelectedCoinPackWithPlayBilling()">🪙 Buy with Google Play</button>
+      <button type="button" class="btn btn-secondary" onclick="closeTikTokModal('coin-purchase-detail-modal')">Back</button>
     </div>
   </div>
 </div>
@@ -1544,8 +1679,9 @@ html, body {
       <strong style="color:#fff; font-size:1.05rem; display:block; margin-top:2px;" id="profile-card-name">Guest</strong>
       <div style="font-size:0.72rem; color:#a1a1aa;" id="profile-card-uid">ID: -</div>
 
-      <div style="display: flex; justify-content: center; gap: 12px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px;">
+      <div style="display: flex; justify-content: center; gap: 10px; margin-top: 10px; background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px; flex-wrap:wrap;">
         <div><div style="font-weight: bold; font-size: 0.88rem; color: var(--accent-gold);" id="stat-coins">100</div><div style="font-size: 0.62rem; color: #a1a1aa;">Coins 🪙</div></div>
+        <div><div style="font-weight: bold; font-size: 0.88rem; color: var(--accent-cyan);" id="stat-commission">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">20% Share 💎</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-following">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Following</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-visitors">1</div><div style="font-size: 0.62rem; color: #a1a1aa;">Visitors 👁️</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Gifts 🎁</div></div>
@@ -1577,6 +1713,8 @@ html, body {
 const APP_BASE_PATH = "/Vibepulsepro";
 const APP_ORIGIN_URL = "https://sledgemusicchannel-crypto.github.io/Vibepulsepro/";
 const DEFAULT_VIRTUAL_COINS = 100;
+const CREATOR_COMMISSION_RATE = 0.20; // 20% creator commission
+const PLAY_BILLING_METHOD = "https://play.google.com/billing";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB6Ikc36xV6Mh74kx6JYtyZVgcF0Hne6Qc",
@@ -1607,6 +1745,7 @@ let activeCommentVideoId = null, currentActivePostId = null, currentShareUrl = "
 let currentLoveCount = 0;
 let currentRoseCount = 0;
 let currentCoinsCount = DEFAULT_VIRTUAL_COINS;
+let creatorCommissionCoins = 0;
 let myVisitorsCount = 1;
 let myAvatarPhotoUrl = "";
 let currentVisitedUser = { name: "Creator", avatar: "", uid: "", visitors: 1 };
@@ -1631,23 +1770,36 @@ const renderedChatKeys = new Set();
 
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
+// Coin recharge packs matching the screenshot options + Play Billing SKUs
+const coinRechargePacks = [
+  { id: 'pack_5_13', sku: 'vibepulse_coins_5_13', baseCoins: 5, bonusCoins: 13, displayPrice: '₫2,000', currency: 'VND', amountValue: '2000' },
+  { id: 'pack_70_47', sku: 'vibepulse_coins_70_47', baseCoins: 70, bonusCoins: 47, displayPrice: '₫26,600', currency: 'VND', amountValue: '26600' },
+  { id: 'pack_350_47', sku: 'vibepulse_coins_350_47', baseCoins: 350, bonusCoins: 47, displayPrice: '₫133,000', currency: 'VND', amountValue: '133000' },
+  { id: 'pack_700_160', sku: 'vibepulse_coins_700_160', baseCoins: 700, bonusCoins: 160, displayPrice: '₫266,000', currency: 'VND', amountValue: '266000' },
+  { id: 'pack_1400_297', sku: 'vibepulse_coins_1400_297', baseCoins: 1400, bonusCoins: 297, displayPrice: '₫532,000', currency: 'VND', amountValue: '532000' },
+  { id: 'pack_3500_272', sku: 'vibepulse_coins_3500_272', baseCoins: 3500, bonusCoins: 272, displayPrice: '₫1,330,000', currency: 'VND', amountValue: '1330000' },
+  { id: 'pack_7000_272', sku: 'vibepulse_coins_7000_272', baseCoins: 7000, bonusCoins: 272, displayPrice: '₫2,660,000', currency: 'VND', amountValue: '2660000' },
+  { id: 'pack_17500_272', sku: 'vibepulse_coins_17500_272', baseCoins: 17500, bonusCoins: 272, displayPrice: '₫6,650,000', currency: 'VND', amountValue: '6650000' }
+];
+
+let selectedCoinPackId = coinRechargePacks[0].id;
+
 const freeFriendlyGifts = [
-  { id: 'coin_pack_25', name: '25 Coin Drop', icon: '🪙', cat: 'coins', vibe: 'Virtual Coins', sound: 'coin', coinReward: 25, coinCost: 0 },
-  { id: 'coin_pack_100', name: '100 Coin Vault', icon: '💰', cat: 'coins', vibe: 'Virtual Coins', sound: 'jackpot', coinReward: 100, coinCost: 0 },
-  { id: 'vip_coin_gift_10', name: 'Golden Coin Gift', icon: '🟡', cat: 'coins', vibe: '10 Coins', sound: 'coin', coinReward: 0, coinCost: 10 },
-  { id: 'vip_coin_gift_50', name: 'Treasure Chest', icon: '👑', cat: 'coins', vibe: '50 Coins', sound: 'jackpot', coinReward: 0, coinCost: 50 },
-  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', cat: 'roses', vibe: 'Free Gift', sound: 'rose', coinReward: 0, coinCost: 0 },
-  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', cat: 'roses', vibe: 'Free Gift', sound: 'blossom', coinReward: 0, coinCost: 0 },
-  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', cat: 'roses', vibe: 'Free Gift', sound: 'cheer', coinReward: 0, coinCost: 0 },
-  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', cat: 'roses', vibe: 'Free Gift', sound: 'hug', coinReward: 0, coinCost: 0 },
-  { id: 'lucky_panda', name: 'Lucky Panda', icon: '🐼', cat: 'animals', vibe: 'Free Gift', sound: 'panda', coinReward: 0, coinCost: 0 },
-  { id: 'golden_eagle', name: 'Sky Eagle', icon: '🦅', cat: 'animals', vibe: 'Free Gift', sound: 'eagle', coinReward: 0, coinCost: 0 },
-  { id: 'tropical_parrot', name: 'Tropical Bird', icon: '🦜', cat: 'animals', vibe: 'Free Gift', sound: 'parrot', coinReward: 0, coinCost: 0 },
-  { id: 'fox_pal', name: 'Foxy Buddy', icon: '🦊', cat: 'animals', vibe: 'Free Gift', sound: 'fox', coinReward: 0, coinCost: 0 },
-  { id: 'sports_car', name: 'Turbo Car', icon: '🏎️', cat: 'rides', vibe: '20 Coins', sound: 'car', coinReward: 0, coinCost: 20 },
-  { id: 'private_jet', name: 'Sky Jet', icon: '✈️', cat: 'rides', vibe: '40 Coins', sound: 'jet', coinReward: 0, coinCost: 40 },
-  { id: 'dream_villa', name: 'Sunset Villa', icon: '🏡', cat: 'villas', vibe: '75 Coins', sound: 'villa', coinReward: 0, coinCost: 75 },
-  { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Free Gift', sound: 'island', coinReward: 0, coinCost: 0 }
+  { id: 'send_10_coins', name: '10 Coin Tip', icon: '🪙', cat: 'coins', vibe: '10 Coins', sound: 'coin', coinCost: 10 },
+  { id: 'send_50_coins', name: '50 Coin Pack', icon: '💰', cat: 'coins', vibe: '50 Coins', sound: 'jackpot', coinCost: 50 },
+  { id: 'send_100_coins', name: '100 Coin Vault', icon: '👑', cat: 'coins', vibe: '100 Coins', sound: 'jackpot', coinCost: 100 },
+  { id: 'classic_rose', name: 'Classic Rose', icon: '🌹', cat: 'roses', vibe: 'Free Gift', sound: 'rose', coinCost: 0 },
+  { id: 'pink_blossom', name: 'Pink Blossom', icon: '🌸', cat: 'roses', vibe: 'Free Gift', sound: 'blossom', coinCost: 0 },
+  { id: 'sunflower', name: 'Sunny Cheer', icon: '🌻', cat: 'roses', vibe: 'Free Gift', sound: 'cheer', coinCost: 0 },
+  { id: 'tulip_hug', name: 'Spring Tulip', icon: '🌷', cat: 'roses', vibe: 'Free Gift', sound: 'hug', coinCost: 0 },
+  { id: 'lucky_panda', name: 'Lucky Panda', icon: '🐼', cat: 'animals', vibe: 'Free Gift', sound: 'panda', coinCost: 0 },
+  { id: 'golden_eagle', name: 'Sky Eagle', icon: '🦅', cat: 'animals', vibe: 'Free Gift', sound: 'eagle', coinCost: 0 },
+  { id: 'tropical_parrot', name: 'Tropical Bird', icon: '🦜', cat: 'animals', vibe: 'Free Gift', sound: 'parrot', coinCost: 0 },
+  { id: 'fox_pal', name: 'Foxy Buddy', icon: '🦊', cat: 'animals', vibe: 'Free Gift', sound: 'fox', coinCost: 0 },
+  { id: 'sports_car', name: 'Turbo Car', icon: '🏎️', cat: 'rides', vibe: '20 Coins', sound: 'car', coinCost: 20 },
+  { id: 'private_jet', name: 'Sky Jet', icon: '✈️', cat: 'rides', vibe: '40 Coins', sound: 'jet', coinCost: 40 },
+  { id: 'dream_villa', name: 'Sunset Villa', icon: '🏡', cat: 'villas', vibe: '75 Coins', sound: 'villa', coinCost: 75 },
+  { id: 'island_resort', name: 'Beach Villa', icon: '🏝️', cat: 'villas', vibe: 'Free Gift', sound: 'island', coinCost: 0 }
 ];
 
 const radioStationPresets = {
@@ -2003,8 +2155,14 @@ function loadPersistedCounters() {
   currentRoseCount = parseInt(safeStorageGet('vibepulse_roses_' + uid) || '0', 10) || 0;
   const savedCoins = safeStorageGet('vibepulse_coins_' + uid);
   currentCoinsCount = savedCoins !== null ? (parseInt(savedCoins, 10) || 0) : DEFAULT_VIRTUAL_COINS;
+  creatorCommissionCoins = parseFloat(safeStorageGet('vibepulse_commission_' + uid) || '0') || 0;
   myVisitorsCount = parseInt(safeStorageGet('vibepulse_visitors_' + uid) || '1', 10) || 1;
   myAvatarPhotoUrl = safeStorageGet('vibepulse_avatar') || "";
+}
+
+function formatCommissionDisplay(val) {
+  const num = Number(val || 0);
+  return Number.isInteger(num) ? String(num) : num.toFixed(1);
 }
 
 function renderCounters() {
@@ -2012,23 +2170,217 @@ function renderCounters() {
   safeStorageSet('vibepulse_loves_' + uid, String(currentLoveCount));
   safeStorageSet('vibepulse_roses_' + uid, String(currentRoseCount));
   safeStorageSet('vibepulse_coins_' + uid, String(currentCoinsCount));
+  safeStorageSet('vibepulse_commission_' + uid, String(creatorCommissionCoins));
   safeStorageSet('vibepulse_visitors_' + uid, String(myVisitorsCount));
 
   const leftLove = document.getElementById('left-love-counter-display');
   const menuRose = document.getElementById('menu-rose-count');
   const menuCoin = document.getElementById('menu-coin-count');
+  const menuComm = document.getElementById('menu-commission-count');
   const modalCoin = document.getElementById('modal-coin-balance');
+  const modalComm = document.getElementById('modal-commission-balance');
   const profCoin = document.getElementById('stat-coins');
+  const profComm = document.getElementById('stat-commission');
   const profRose = document.getElementById('stat-roses');
   const profVisitors = document.getElementById('stat-visitors');
 
   if (leftLove) leftLove.innerText = String(currentLoveCount);
   if (menuRose) menuRose.innerText = String(currentRoseCount);
   if (menuCoin) menuCoin.innerText = String(currentCoinsCount);
+  if (menuComm) menuComm.innerText = formatCommissionDisplay(creatorCommissionCoins);
   if (modalCoin) modalCoin.innerText = String(currentCoinsCount);
+  if (modalComm) modalComm.innerText = formatCommissionDisplay(creatorCommissionCoins);
   if (profCoin) profCoin.innerText = String(currentCoinsCount);
+  if (profComm) profComm.innerText = formatCommissionDisplay(creatorCommissionCoins);
   if (profRose) profRose.innerText = String(currentRoseCount);
   if (profVisitors) profVisitors.innerText = String(myVisitorsCount);
+}
+
+function getSelectedCoinPack() {
+  return coinRechargePacks.find(p => p.id === selectedCoinPackId) || coinRechargePacks[0];
+}
+
+function renderCoinPacksGrid() {
+  const grid = document.getElementById('coin-packs-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  coinRechargePacks.forEach(pack => {
+    const isSelected = pack.id === selectedCoinPackId;
+    const card = document.createElement('div');
+    card.className = 'coin-pack-card' + (isSelected ? ' selected' : '');
+    card.onclick = () => {
+      selectedCoinPackId = pack.id;
+      renderCoinPacksGrid();
+      openSelectedCoinDetailModal();
+    };
+    card.innerHTML = `
+      <div class="coin-pack-amount">🪙 ${pack.baseCoins.toLocaleString()}</div>
+      <div class="coin-pack-bonus">+${pack.bonusCoins} bonus • 20% share</div>
+      <div class="coin-pack-price">${escapeHtml(pack.displayPrice)}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function getPlayBillingService() {
+  if (!("getDigitalGoodsService" in window)) {
+    return null;
+  }
+  try {
+    return await window.getDigitalGoodsService(PLAY_BILLING_METHOD);
+  } catch (_) {
+    return null;
+  }
+}
+
+async function openSelectedCoinDetailModal() {
+  const pack = getSelectedCoinPack();
+  const totalCoins = pack.baseCoins + pack.bonusCoins;
+  const commissionShare = Number((totalCoins * CREATOR_COMMISSION_RATE).toFixed(1));
+
+  document.getElementById('detail-pack-title').innerText = `${pack.baseCoins.toLocaleString()} + ${pack.bonusCoins} Coins`;
+  document.getElementById('detail-pack-breakdown').innerText = `${pack.baseCoins.toLocaleString()} base + ${pack.bonusCoins} bonus`;
+  document.getElementById('detail-pack-total').innerText = `🪙 ${totalCoins.toLocaleString()} Coins`;
+  document.getElementById('detail-pack-commission').innerText = `+${formatCommissionDisplay(commissionShare)} Coins (20%)`;
+  document.getElementById('detail-pack-price').innerText = pack.displayPrice;
+  document.getElementById('detail-pack-sku').innerText = pack.sku;
+
+  const statusEl = document.getElementById('billing-environment-status');
+  openTikTokModal('coin-purchase-detail-modal');
+
+  const service = await getPlayBillingService();
+  if (!service) {
+    if (statusEl) {
+      statusEl.innerHTML = `⚠️ <b>Browser / Non-TWA Mode:</b> Google Play Billing requires opening the Google Play-installed TWA app with <code>playBilling</code> enabled. Testing fallback is available below.`;
+    }
+    return;
+  }
+
+  try {
+    const details = await service.getDetails([pack.sku]);
+    if (details && details[0] && details[0].price) {
+      const p = details[0].price;
+      const formatted = p.currency ? `${p.currency} ${p.value}` : (p.value || pack.displayPrice);
+      document.getElementById('detail-pack-price').innerText = formatted;
+    }
+    if (statusEl) {
+      statusEl.innerHTML = `🟢 <b>Google Play Billing Ready</b> (SKU: <code>${escapeHtml(pack.sku)}</code>) • Creator keeps 20% commission.`;
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.innerHTML = `ℹ️ Play Billing connected; ensure SKU <code>${escapeHtml(pack.sku)}</code> is Active in Play Console.`;
+    }
+  }
+}
+
+async function creditPurchasedCoinPack(pack, purchaseToken = "") {
+  const totalCoins = pack.baseCoins + pack.bonusCoins;
+  const commissionShare = Number((totalCoins * CREATOR_COMMISSION_RATE).toFixed(1));
+
+  currentCoinsCount += totalCoins;
+  creatorCommissionCoins = Number((creatorCommissionCoins + commissionShare).toFixed(1));
+  renderCounters();
+  playGiftSound('jackpot');
+  triggerScreenEffect(`🪙 +${totalCoins}`);
+
+  const myUid = getActiveUid() || ensureDeviceUser().uid;
+  const myName = getActiveName();
+  const msgText = `🪙 recharged ${totalCoins.toLocaleString()} coins (${pack.baseCoins} + ${pack.bonusCoins}) • Creator 20% share: +${formatCommissionDisplay(commissionShare)} coins!`;
+
+  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
+  syncCoinsToDb(myUid);
+
+  if (db) {
+    db.collection("users").doc(myUid).collection("coin_purchases").add({
+      sku: pack.sku,
+      baseCoins: pack.baseCoins,
+      bonusCoins: pack.bonusCoins,
+      totalCoins,
+      creatorCommissionRate: CREATOR_COMMISSION_RATE,
+      creatorCommissionCoins: commissionShare,
+      displayPrice: pack.displayPrice,
+      purchaseToken: purchaseToken || "",
+      createdAtMs: Date.now(),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => {});
+
+    db.collection("global_lounge_messages").add({
+      sender: myName,
+      senderUid: myUid,
+      avatar: myAvatarPhotoUrl || "",
+      text: msgText,
+      createdAtMs: Date.now(),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(() => {});
+  }
+}
+
+async function purchaseSelectedCoinPackWithPlayBilling() {
+  const pack = getSelectedCoinPack();
+  const btn = document.getElementById('confirm-play-billing-btn');
+  if (btn) btn.disabled = true;
+
+  try {
+    const service = await getPlayBillingService();
+    if (!service || !("PaymentRequest" in window)) {
+      const proceedSim = confirm(
+        `Google Play Billing is not active in this browser window.\n\n` +
+        `Pack: ${pack.baseCoins} + ${pack.bonusCoins} (${pack.baseCoins + pack.bonusCoins} Coins)\n` +
+        `Price: ${pack.displayPrice}\n` +
+        `Creator 20% Commission: +${formatCommissionDisplay((pack.baseCoins + pack.bonusCoins) * 0.20)} Coins\n\n` +
+        `Simulate a test coin purchase now?`
+      );
+      if (proceedSim) {
+        await creditPurchasedCoinPack(pack, "local_test_token_" + Date.now());
+        closeTikTokModal('coin-purchase-detail-modal');
+        closeTikTokModal('free-gifts-modal');
+      }
+      return;
+    }
+
+    const paymentMethods = [
+      {
+        supportedMethods: PLAY_BILLING_METHOD,
+        data: { sku: pack.sku }
+      }
+    ];
+    const paymentDetails = {
+      total: {
+        label: `${pack.baseCoins + pack.bonusCoins} VibePulse Coins`,
+        amount: {
+          currency: pack.currency || "USD",
+          value: pack.amountValue || "0"
+        }
+      }
+    };
+
+    const request = new PaymentRequest(paymentMethods, paymentDetails);
+    const response = await request.show();
+    const purchaseToken = (response && response.details && response.details.purchaseToken) || "";
+
+    try {
+      await creditPurchasedCoinPack(pack, purchaseToken);
+      if (purchaseToken && typeof service.consume === "function") {
+        await service.consume(purchaseToken).catch(() => {});
+      }
+      await response.complete("success");
+      closeTikTokModal('coin-purchase-detail-modal');
+      closeTikTokModal('free-gifts-modal');
+      alert(`Purchase complete! ${pack.baseCoins + pack.bonusCoins} coins credited.`);
+    } catch (grantErr) {
+      await response.complete("fail").catch(() => {});
+      throw grantErr;
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      alert("Purchase canceled.");
+    } else {
+      alert("Play Billing notice: " + (err && err.message ? err.message : "Could not complete purchase."));
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 window.addEventListener('error', (event) => {
@@ -2216,20 +2568,13 @@ function renderFreeGiftsPicker() {
     const card = document.createElement('div');
     card.className = 'free-gift-card';
     card.onclick = () => {
-      if (gift.coinReward && gift.coinReward > 0) {
-        claimFreeBonusCoins(gift.coinReward, gift.name, gift.icon);
-      } else {
-        sendFreeRose(gift.name, gift.icon, gift.sound, gift.coinCost || 0);
-      }
+      sendFreeRose(gift.name, gift.icon, gift.sound, gift.coinCost || 0);
       closeTikTokModal('free-gifts-modal');
     };
 
-    let tagHtml = `<div class="free-gift-tag">FREE 🔊 • ${gift.vibe}</div>`;
-    if (gift.coinReward && gift.coinReward > 0) {
-      tagHtml = `<div class="coin-cost-tag">+${gift.coinReward} COINS 🔊 • Claim</div>`;
-    } else if (gift.coinCost && gift.coinCost > 0) {
-      tagHtml = `<div class="coin-cost-tag">🪙 ${gift.coinCost} Coins 🔊 • Send</div>`;
-    }
+    const tagHtml = (gift.coinCost && gift.coinCost > 0)
+      ? `<div class="coin-cost-tag">🪙 ${gift.coinCost} Coins 🔊 • Send</div>`
+      : `<div class="free-gift-tag">FREE 🔊 • ${gift.vibe}</div>`;
 
     card.innerHTML = `
       <div class="free-gift-icon">${gift.icon}</div>
@@ -2242,6 +2587,7 @@ function renderFreeGiftsPicker() {
 
 function openFreeGiftsModal() {
   renderCounters();
+  renderCoinPacksGrid();
   renderFreeGiftsPicker();
   openTikTokModal('free-gifts-modal');
 }
@@ -2252,72 +2598,22 @@ function syncCoinsToDb(uid) {
     uid: uid,
     isOnline: true,
     coinsBalance: currentCoinsCount,
+    creatorCommissionCoins: creatorCommissionCoins,
     rosesSent: currentRoseCount,
     lastActive: firebase.firestore.FieldValue.serverTimestamp()
   }, { merge: true }).catch(() => {});
 }
 
-function claimFreeBonusCoins(amount = 50, packName = "Free Coin Pack", icon = "🪙") {
-  currentCoinsCount += amount;
-  renderCounters();
-  playGiftSound('jackpot');
-  triggerScreenEffect(`${icon} +${amount} Coins`);
-  const myUid = getActiveUid() || ensureDeviceUser().uid;
-  const myName = getActiveName();
-  const msgText = `${icon} claimed +${amount} virtual coins (${packName})!`;
-
-  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
-  syncCoinsToDb(myUid);
-
-  if (db) {
-    db.collection("global_lounge_messages").add({
-      sender: myName,
-      senderUid: myUid,
-      avatar: myAvatarPhotoUrl || "",
-      text: msgText,
-      createdAtMs: Date.now(),
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    }).catch(() => {});
-  }
-}
-
-function sendVirtualCoinPack(amount = 25, icon = "🪙", soundKey = "coin") {
-  if (currentCoinsCount < amount) {
-    alert(`Not enough virtual coins (${currentCoinsCount} available). Tap "+50 Free Coins" to add more!`);
-    return;
-  }
-  currentCoinsCount -= amount;
-  currentRoseCount++;
-  renderCounters();
-  playGiftSound(soundKey);
-  triggerScreenEffect(`${icon} ${amount} Coins`);
-  const targetName = (currentVisitedUser && currentVisitedUser.name) ? currentVisitedUser.name : "everyone";
-  const myUid = getActiveUid() || ensureDeviceUser().uid;
-  const myName = getActiveName();
-  const msgText = `${icon} sent ${amount} virtual coins to @${targetName}!`;
-
-  appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
-  syncCoinsToDb(myUid);
-
-  if (db) {
-    db.collection("global_lounge_messages").add({
-      sender: myName,
-      senderUid: myUid,
-      avatar: myAvatarPhotoUrl || "",
-      text: msgText,
-      createdAtMs: Date.now(),
-      timestamp: firebase.firestore.FieldValue.serverTimestamp()
-    }).catch(() => {});
-  }
-}
-
 function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = "rose", coinCost = 0) {
   if (coinCost > 0 && currentCoinsCount < coinCost) {
-    alert(`"${giftName}" costs ${coinCost} virtual coins (you have ${currentCoinsCount}). Tap "+50 Free Coins" or pick a FREE gift!`);
+    alert(`Not enough coins for "${giftName}" (${coinCost} coins needed, you have ${currentCoinsCount}). Tap a Coin Pack above to buy more coins!`);
     return;
   }
+  let giftCommission = 0;
   if (coinCost > 0) {
     currentCoinsCount -= coinCost;
+    giftCommission = Number((coinCost * CREATOR_COMMISSION_RATE).toFixed(1));
+    creatorCommissionCoins = Number((creatorCommissionCoins + giftCommission).toFixed(1));
   }
   currentRoseCount++;
   renderCounters();
@@ -2327,7 +2623,7 @@ function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = 
   const myUid = getActiveUid() || ensureDeviceUser().uid;
   const myName = getActiveName();
   const msgText = coinCost > 0
-    ? `${giftIcon} sent ${giftName} (${coinCost} coins) to @${targetName}!`
+    ? `${giftIcon} gifted ${giftName} (${coinCost} coins • 20% creator share: +${formatCommissionDisplay(giftCommission)}) to @${targetName}!`
     : `${giftIcon} sent a free ${giftName} to @${targetName}!`;
 
   appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
@@ -2372,6 +2668,7 @@ function initFirebaseSafe() {
       }
       renderAllAvatars();
       renderCounters();
+      renderCoinPacksGrid();
       renderFreeGiftsPicker();
       loadUgcVideoFeed();
       loadMyChannelVideos();
@@ -2405,6 +2702,7 @@ window.addEventListener('DOMContentLoaded', () => {
   setupRadioAudioEvents();
   renderAllAvatars();
   renderCounters();
+  renderCoinPacksGrid();
   renderFreeGiftsPicker();
   loadUgcVideoFeed();
   loadMyChannelVideos();
@@ -2480,6 +2778,9 @@ function syncUserProfileToDb() {
       if (typeof data.coinsBalance === "number") {
         currentCoinsCount = Math.max(currentCoinsCount, data.coinsBalance);
       }
+      if (typeof data.creatorCommissionCoins === "number") {
+        creatorCommissionCoins = Math.max(creatorCommissionCoins, data.creatorCommissionCoins);
+      }
       if (typeof data.visitorsCount === "number") {
         myVisitorsCount = Math.max(myVisitorsCount, data.visitorsCount);
       }
@@ -2498,6 +2799,7 @@ function syncUserProfileToDb() {
       avatar: myAvatarPhotoUrl || "",
       lovesCount: currentLoveCount,
       coinsBalance: currentCoinsCount,
+      creatorCommissionCoins: creatorCommissionCoins,
       visitorsCount: myVisitorsCount,
       isOnline: !document.hidden && navigator.onLine,
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
@@ -2678,6 +2980,7 @@ function handleUserSignOut() {
   currentLoveCount = 0;
   currentRoseCount = 0;
   currentCoinsCount = DEFAULT_VIRTUAL_COINS;
+  creatorCommissionCoins = 0;
   myVisitorsCount = 1;
   updateMyOnlineBadgeVisual(false);
   renderAllAvatars();
@@ -2851,7 +3154,7 @@ function loadUgcVideoFeed() {
               <div class="video-caption">${escapeHtml(safeCaption)}</div>
             </div>
             <div class="video-side-actions">
-              <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🪙<span>Coins &amp; Gifts</span></button>
+              <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🪙<span>Get Coins</span></button>
               <button type="button" class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
               <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
             </div>
@@ -2946,7 +3249,7 @@ function renderSampleFeed(container) {
         <div class="video-caption">Welcome to VibePulse! Tap '+' to upload videos and send coins &amp; gifts 🪙🎁. #VibePulse</div>
       </div>
       <div class="video-side-actions">
-        <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🪙<span>Coins &amp; Gifts</span></button>
+        <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🪙<span>Get Coins</span></button>
         <button type="button" class="video-action-btn" onclick="openShareModal('${sampleUrl}')">🔗<span>Share</span></button>
         <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${sampleUrl}', 'Welcome Clip')">🔄<span>Repost</span></button>
       </div>
