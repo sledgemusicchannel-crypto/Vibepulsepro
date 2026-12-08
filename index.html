@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="VibePulse LIVE">
@@ -1276,8 +1277,8 @@ html, body {
 
   <div class="feature-menu-panel" id="feature-dropdown-menu">
     <button type="button" class="menu-item-btn" onclick="openGlobalChatTab(); toggleFeatureMenu();">💬 Global Lounge Chat Tab</button>
-    <button type="button" class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live & PK Battle</button>
-    <button type="button" class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice & Video Call</button>
+    <button type="button" class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live &amp; PK Battle</button>
+    <button type="button" class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice &amp; Video Call</button>
     <button type="button" class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
     <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🪙 Coins (<span id="menu-coin-count">100</span>) &amp; 🎁 Gifts (<span id="menu-rose-count">0</span>)</button>
     <button type="button" class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile &amp; 20% Commission (<span id="menu-commission-count">0</span>)</button>
@@ -2682,9 +2683,10 @@ function initFirebaseSafe() {
 
 function registerServiceWorkerSafe() {
   if (!("serviceWorker" in navigator)) return;
+  if (!window.location.pathname.startsWith(APP_BASE_PATH)) return;
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register(`${APP_BASE_PATH}/sw.js`, {
+      const reg = await navigator.serviceWorker.register("./sw.js", {
         scope: `${APP_BASE_PATH}/`
       });
       console.log("VibePulse SW active:", reg.scope);
