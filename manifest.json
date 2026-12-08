@@ -12,27 +12,21 @@
   "categories": ["social", "entertainment"],
   "icons": [
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
+      "src": "./YOUR-EXISTING-ICON-FILE.png",
+      "sizes": "any",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512-maskable.png",
-      "sizes": "512x512",
+      "src": "./YOUR-EXISTING-ICON-FILE.png",
+      "sizes": "any",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
   "screenshots": [
     {
-      "src": "./screenshot-mobile.png",
+      "src": "./YOUR-EXISTING-SCREENSHOT-FILE.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow"
