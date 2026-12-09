@@ -2953,32 +2953,55 @@ function syncCoinsToDb(uid) {
   }, { merge: true }).catch(() => {});
 }
 
+let pkMyScore = 0;
+let pkOpponentScore = 0;
+
+function updatePkScoreboardUI() {
+  const myScoreEl = document.getElementById('pk-my-score');
+  const oppScoreEl = document.getElementById('pk-opp-score');
+  if (myScoreEl) myScoreEl.innerText = `⚡ ${pkMyScore} pts`;
+  if (oppScoreEl) oppScoreEl.innerText = `⚔️ ${pkOpponentScore} pts`;
+}
+
 function sendFreeRose(giftName = "Friendly Rose", giftIcon = "🌹", soundKey = "rose", coinCost = 0) {
-  if (coinCost > 0 && currentCoinsCount < coinCost) {
-    alert(`Not enough coins for "${giftName}" (${coinCost} coins needed, you have ${currentCoinsCount}). Tap a Coin Pack above to buy more coins!`);
+  const safeCost = Math.max(0, parseInt(coinCost, 10) || 0);
+  if (safeCost > 0 && currentCoinsCount < safeCost) {
+    alert(`Not enough coins for "${giftName}" (${safeCost} coins needed, you have ${currentCoinsCount}). Tap a Coin Pack above to buy more coins!`);
     return;
   }
   let giftCommission = 0;
-  if (coinCost > 0) {
-    currentCoinsCount -= coinCost;
-    giftCommission = Number((coinCost * CREATOR_COMMISSION_RATE).toFixed(1));
+  const pointsValue = safeCost > 0 ? safeCost : 1;
+  if (safeCost > 0) {
+    currentCoinsCount -= safeCost;
+    giftCommission = Number((safeCost * CREATOR_COMMISSION_RATE).toFixed(1));
     creatorCommissionCoins = Number((creatorCommissionCoins + giftCommission).toFixed(1));
   }
   currentRoseCount++;
+  if (isPkActive) {
+    pkMyScore += pointsValue;
+    pkOpponentScore += Math.max(1, Math.round(pointsValue * 0.65));
+    updatePkScoreboardUI();
+  }
   renderCounters();
   playGiftSound(soundKey);
-  triggerScreenEffect(coinCost > 0 ? `${giftIcon} -${coinCost}🪙` : giftIcon);
+  triggerScreenEffect(safeCost > 0 ? `${giftIcon} -${safeCost}🪙` : giftIcon);
   const targetName = (currentVisitedUser && currentVisitedUser.name) ? currentVisitedUser.name : "everyone";
   const myUid = getActiveUid() || ensureDeviceUser().uid;
   const myName = getActiveName();
-  const msgText = coinCost > 0
-    ? `${giftIcon} gifted ${giftName} (${coinCost} coins • 20% creator share: +${formatCommissionDisplay(giftCommission)}) to @${targetName}!`
+  const msgText = safeCost > 0
+    ? `${giftIcon} gifted ${giftName} (${safeCost} coins • 20% creator share: +${formatCommissionDisplay(giftCommission)}) to @${targetName}!`
     : `${giftIcon} sent a free ${giftName} to @${targetName}!`;
 
   appendChatBubble(myName, msgText, myAvatarPhotoUrl, myUid, "", true);
   syncCoinsToDb(myUid);
 
   if (db) {
+    if (safeCost > 0 && currentVisitedUser && currentVisitedUser.uid && currentVisitedUser.uid !== myUid) {
+      db.collection("users").doc(currentVisitedUser.uid).set({
+        creatorCommissionCoins: firebase.firestore.FieldValue.increment(giftCommission),
+        rosesSent: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true }).catch(() => {});
+    }
     db.collection("global_lounge_messages").add({
       sender: myName,
       senderUid: myUid,
@@ -3045,6 +3068,23 @@ function registerServiceWorkerSafe() {
 }
 
 registerServiceWorkerSafe();
+
+
+function stopDuetCameraStream() {
+  const cam = document.getElementById('duet-preview-cam');
+  if (cam && cam.srcObject) {
+    try {
+      cam.srcObject.getTracks().forEach(t => t.stop());
+    } catch (_) {}
+    cam.srcObject = null;
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    handleBackNavigation();
+  }
+});
 
 window.addEventListener('DOMContentLoaded', () => {
   initFirebaseSafe();
@@ -3179,17 +3219,46 @@ function renderAllAvatars() {
 }
 
 function uploadProfileAvatar(input) {
-  if (input.files && input.files[0]) {
-    if (isExplicitlySignedOut) ensureDeviceUser();
-    const reader = new FileReader();
-    reader.onload = (e) => {
+  if (!input || !input.files || !input.files[0]) return;
+  if (isExplicitlySignedOut) ensureDeviceUser();
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const maxSide = 220;
+        let w = img.width || maxSide;
+        let h = img.height || maxSide;
+        if (w > h && w > maxSide) {
+          h = Math.round((h * maxSide) / w);
+          w = maxSide;
+        } else if (h >= w && h > maxSide) {
+          w = Math.round((w * maxSide) / h);
+          h = maxSide;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        myAvatarPhotoUrl = canvas.toDataURL('image/jpeg', 0.82);
+      } catch (_) {
+        myAvatarPhotoUrl = e.target.result;
+      }
+      safeStorageSet('vibepulse_avatar', myAvatarPhotoUrl);
+      renderAllAvatars();
+      syncUserProfileToDb();
+    };
+    img.onerror = () => {
       myAvatarPhotoUrl = e.target.result;
       safeStorageSet('vibepulse_avatar', myAvatarPhotoUrl);
       renderAllAvatars();
       syncUserProfileToDb();
     };
-    reader.readAsDataURL(input.files[0]);
-  }
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 function handleUserSignIn() {
@@ -3650,8 +3719,14 @@ function openTopCommentsModal() {
   openCommentsModal(targetPostId);
 }
 
+let commentsUnsubscribe = null;
+
 function openCommentsModal(postId) {
   activeCommentVideoId = postId;
+  if (commentsUnsubscribe) {
+    commentsUnsubscribe();
+    commentsUnsubscribe = null;
+  }
   openTikTokModal('comments-modal');
   const container = document.getElementById('video-comments-list');
   if (!container) return;
@@ -3659,7 +3734,7 @@ function openCommentsModal(postId) {
     container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`;
     return;
   }
-  db.collection("ugc_videos").doc(postId).collection("comments").orderBy("timestamp", "asc").onSnapshot((snapshot) => {
+  commentsUnsubscribe = db.collection("ugc_videos").doc(postId).collection("comments").orderBy("timestamp", "asc").onSnapshot((snapshot) => {
     container.innerHTML = '';
     if (snapshot.empty) { container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`; return; }
     snapshot.forEach((doc) => {
@@ -3719,11 +3794,39 @@ function repostCurrentVideo(videoUrl, title) {
 function shareToPlatform(p) {
   const shareTarget = currentShareUrl || APP_ORIGIN_URL;
   if (p === 'copy') {
+    const copyDone = () => {
+      alert("Link copied!");
+      closeTikTokModal('share-modal');
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareTarget).catch(() => {});
+      navigator.clipboard.writeText(shareTarget).then(copyDone).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = shareTarget;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+        copyDone();
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareTarget;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+      copyDone();
     }
-    alert("Link copied!");
-    closeTikTokModal('share-modal');
     return;
   }
   window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareTarget)}`, '_blank');
@@ -4163,11 +4266,11 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
   preview.innerHTML = `
     <div id="pk-split-view" class="pk-split-container" style="grid-template-columns: ${isPkConnected ? '1fr 1fr' : '1fr'};">
       <div class="pk-pane">
-        <div class="pk-label-tag">🔴 You (Live)</div>
+        <div class="pk-label-tag">🔴 You (Live) • <span id="pk-my-score">${pkMyScore} pts</span></div>
         <video id="local-live-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
       <div class="pk-pane" id="opponent-pane" style="display:${isPkConnected ? 'flex' : 'none'}; background:#1e1e24;">
-        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${escapeHtml(opponentName)} (PK)</div>
+        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${escapeHtml(opponentName)} (PK) • <span id="pk-opp-score">${pkOpponentScore} pts</span></div>
         <video id="opponent-live-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
     </div>
@@ -4400,6 +4503,7 @@ function enableOpponentAudio() {
 }
 
 function endPkBattle() {
+  stopDuetCameraStream();
   cleanupPeerConnection();
   cleanupLocalStream();
   isCallMuted = false;
@@ -4520,7 +4624,15 @@ function openTikTokModal(id) {
   document.getElementById(id).classList.add('active');
   attachChatScrollIsolation();
 }
-function closeTikTokModal(id) { document.getElementById(id).classList.remove('active'); }
+function closeTikTokModal(id) {
+  if (id === 'duet-modal') stopDuetCameraStream();
+  if (id === 'comments-modal' && commentsUnsubscribe) {
+    commentsUnsubscribe();
+    commentsUnsubscribe = null;
+  }
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('active');
+}
 function switchTab(tab) { if (tab === 'feed') loadUgcVideoFeed(); }
 function toggleEmojiDrawer() { document.getElementById('emoji-popup-drawer').classList.toggle('active'); }
 function insertEmoji(emoji) { document.getElementById('chat-box').value += emoji; document.getElementById('emoji-popup-drawer').classList.remove('active'); }
