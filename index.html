@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
 const VIBE_PULSE_FEATURE_INDEX = {
-  version: "v3-indexed",
+  version: "v3-indexed-v2",
   updatedAt: "2026-12-09",
   selectors: {
     headerMenu: "feature-dropdown-menu",
@@ -40,6 +40,11 @@ const VIBE_PULSE_FEATURE_INDEX = {
     profileModal: "profile-modal"
   },
   functions: {
+    openWalletModal: (...args) => typeof openWalletModal === "function" ? openWalletModal(...args) : null,
+    submitCreatorWithdrawal: (...args) => typeof submitCreatorWithdrawal === "function" ? submitCreatorWithdrawal(...args) : null,
+    saveBankAccountDetails: (...args) => typeof saveBankAccountDetails === "function" ? saveBankAccountDetails(...args) : null,
+    openSelectedCoinDetailModal: (...args) => typeof openSelectedCoinDetailModal === "function" ? openSelectedCoinDetailModal(...args) : null,
+    purchaseSelectedCoinPackWithPlayBilling: (...args) => typeof purchaseSelectedCoinPackWithPlayBilling === "function" ? purchaseSelectedCoinPackWithPlayBilling(...args) : null,
     getFeatureIndex: () => Object.freeze({
       version: VIBE_PULSE_FEATURE_INDEX.version,
       updatedAt: VIBE_PULSE_FEATURE_INDEX.updatedAt,
@@ -49,8 +54,8 @@ const VIBE_PULSE_FEATURE_INDEX = {
     getFeatureEntry: (key) => {
       if (!key) return null;
       const selectorId = VIBE_PULSE_FEATURE_INDEX.selectors[key] || null;
-      const fn = typeof window[key] === "function" ? window[key] : null;
-      return { key, selectorId, available: Boolean(fn) };
+      const fn = typeof window[key] === "function" ? window[key] : VIBE_PULSE_FEATURE_INDEX.functions[key];
+      return { key, selectorId, available: typeof fn === "function" };
     }
   }
 };
