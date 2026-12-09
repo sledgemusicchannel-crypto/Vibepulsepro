@@ -13,10 +13,10 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <style>
 :root {
   --bg-dark: #050505;
@@ -1073,6 +1073,7 @@ html, body {
 .btn-secondary { background: #27272a; color: white; }
 .btn-danger { background: #ef4444; color: white; }
 .btn-gold { background: linear-gradient(135deg, #eab308, #facc15); color: #09090b; font-weight: 800; }
+.btn-green { background: linear-gradient(135deg, #16a34a, #22c55e); color: #052e16; font-weight: 800; }
 .input-field {
   width: 100%;
   padding: 10px;
@@ -1090,6 +1091,46 @@ html, body {
   border: 1px solid rgba(250, 204, 21, 0.45);
   border-radius: 12px;
   padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.wallet-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.wallet-stat-card {
+  background: #09090b;
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wallet-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 165px;
+  overflow-y: auto;
+  background: #09090b;
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.wallet-history-item {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 0.7rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1281,7 +1322,8 @@ html, body {
     <button type="button" class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice &amp; Video Call</button>
     <button type="button" class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
     <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🪙 Coins (<span id="menu-coin-count">100</span>) &amp; 🎁 Gifts (<span id="menu-rose-count">0</span>)</button>
-    <button type="button" class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile &amp; 20% Commission (<span id="menu-commission-count">0</span>)</button>
+    <button type="button" class="menu-item-btn" onclick="openWalletModal(); toggleFeatureMenu();">💼 Creator Wallet &amp; Bank Cash-Out (<span id="menu-commission-count">0</span> 💎)</button>
+    <button type="button" class="menu-item-btn" onclick="openTikTokModal('profile-modal'); toggleFeatureMenu();">👤 Profile &amp; Channel</button>
     <button type="button" class="menu-item-btn" onclick="toggleThemeMode(); toggleFeatureMenu();">🌓 Toggle Dark / Light Theme</button>
 
     <div class="menu-radio-section">
@@ -1383,6 +1425,74 @@ html, body {
   </nav>
 </div>
 
+<!-- Creator Wallet & Local Bank Cash-Out Modal -->
+<div class="tiktok-modal" id="wallet-modal" onclick="if(event.target === this) closeTikTokModal('wallet-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>💼 Creator Wallet &amp; Bank Cash-Out</span>
+      <span class="modal-close" onclick="closeTikTokModal('wallet-modal')">✕</span>
+    </div>
+
+    <div class="wallet-stats-grid">
+      <div class="wallet-stat-card">
+        <span style="font-size:0.62rem; color:#a1a1aa;">Withdrawable Creator Coins (20%)</span>
+        <strong id="wallet-available-coins" style="font-size:0.95rem; color:var(--accent-cyan);">0 💎</strong>
+      </div>
+      <div class="wallet-stat-card">
+        <span style="font-size:0.62rem; color:#a1a1aa;">Est. Local Cash Value (₫)</span>
+        <strong id="wallet-est-cash" style="font-size:0.95rem; color:var(--accent-green);">₫0</strong>
+      </div>
+      <div class="wallet-stat-card">
+        <span style="font-size:0.62rem; color:#a1a1aa;">Shopping Coin Balance</span>
+        <strong id="wallet-shopping-coins" style="font-size:0.86rem; color:var(--accent-gold);">100 🪙</strong>
+      </div>
+      <div class="wallet-stat-card">
+        <span style="font-size:0.62rem; color:#a1a1aa;">Rate / Minimum Cash-Out</span>
+        <strong id="wallet-rate-info" style="font-size:0.74rem; color:#e4e4e7;">1 💎 = ₫200 • Min 10 💎</strong>
+      </div>
+    </div>
+
+    <div class="detail-summary-card">
+      <div style="font-size:0.76rem; font-weight:800; color:var(--accent-gold);">🏦 Designated Local Bank Account</div>
+      <select class="input-field" id="wallet-bank-preset" onchange="applyBankPresetToInput()">
+        <option value="">-- Quick Select Local Bank (or type below) --</option>
+        <option value="Vietcombank (VCB)">Vietcombank (VCB)</option>
+        <option value="Techcombank (TCB)">Techcombank (TCB)</option>
+        <option value="MB Bank (MBB)">MB Bank (MBB)</option>
+        <option value="ACB">ACB</option>
+        <option value="VPBank">VPBank</option>
+        <option value="Sacombank">Sacombank</option>
+        <option value="BIDV">BIDV</option>
+        <option value="Agribank">Agribank</option>
+      </select>
+      <input type="text" class="input-field" id="wallet-bank-name" placeholder="Local Bank Name (e.g., Vietcombank)">
+      <input type="text" class="input-field" id="wallet-account-number" placeholder="Bank Account Number / IBAN" inputmode="numeric">
+      <input type="text" class="input-field" id="wallet-account-holder" placeholder="Account Holder Full Name (UPPERCASE)">
+      <button type="button" class="btn btn-secondary" onclick="saveBankAccountDetails()">💾 Save Local Bank Account</button>
+    </div>
+
+    <div class="detail-summary-card">
+      <div style="font-size:0.76rem; font-weight:800; color:var(--accent-green);">💸 Withdraw Converted Gift Coins</div>
+      <input type="number" class="input-field" id="withdraw-coins-input" placeholder="Enter creator coins to cash out (e.g., 25)" min="1" step="0.1" oninput="updateWithdrawalEstimate()">
+      <div class="detail-row">
+        <span style="color:#a1a1aa;">Cash Payout Amount</span>
+        <strong id="withdraw-payout-preview" style="color:var(--accent-green); font-size:0.88rem;">₫0</strong>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-secondary" style="padding:8px 10px; font-size:0.7rem;" onclick="fillMaxWithdrawCoins()">Use Max</button>
+        <button type="button" class="btn btn-green" style="flex:1;" id="submit-withdrawal-btn" onclick="submitCreatorWithdrawal()">💸 Request Bank Cash-Out</button>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:0.74rem; font-weight:800; color:#fff; margin-bottom:6px;">📜 Recent Cash-Out Requests</div>
+      <div class="wallet-history-list" id="wallet-withdrawal-history">
+        <div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:10px;">No withdrawal requests yet.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Get Coins, Coin Recharge Packs & Gift Sender Modal -->
 <div class="tiktok-modal" id="free-gifts-modal" onclick="if(event.target === this) closeTikTokModal('free-gifts-modal')">
   <div class="modal-body-container">
@@ -1396,9 +1506,9 @@ html, body {
         <div style="font-size:0.65rem; color:#d4d4d8;">Your Coin Balance</div>
         <div style="font-size:1.05rem; font-weight:900; color:var(--accent-gold);">🪙 <span id="modal-coin-balance">100</span> Coins</div>
       </div>
-      <div style="text-align:right;">
-        <div style="font-size:0.62rem; color:#a1a1aa;">Creator 20% Share</div>
-        <div style="font-size:0.78rem; font-weight:800; color:var(--accent-cyan);">+🪙 <span id="modal-commission-balance">0</span></div>
+      <div style="text-align:right; cursor:pointer;" onclick="closeTikTokModal('free-gifts-modal'); openWalletModal();">
+        <div style="font-size:0.62rem; color:#a1a1aa;">Creator 20% Share (Cash Out)</div>
+        <div style="font-size:0.78rem; font-weight:800; color:var(--accent-cyan);">+💎 <span id="modal-commission-balance">0</span> 💼</div>
       </div>
     </div>
 
@@ -1687,6 +1797,8 @@ html, body {
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-visitors">1</div><div style="font-size: 0.62rem; color: #a1a1aa;">Visitors 👁️</div></div>
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Gifts 🎁</div></div>
       </div>
+
+      <button type="button" class="btn btn-green" style="width:100%; margin-top:10px;" onclick="closeTikTokModal('profile-modal'); openWalletModal();">💼 Open Creator Wallet &amp; Bank Withdrawal</button>
     </div>
 
     <div style="border-top: 1px solid #27272a; padding-top: 8px;">
@@ -1715,6 +1827,8 @@ const APP_BASE_PATH = "/Vibepulsepro";
 const APP_ORIGIN_URL = "https://sledgemusicchannel-crypto.github.io/Vibepulsepro/";
 const DEFAULT_VIRTUAL_COINS = 100;
 const CREATOR_COMMISSION_RATE = 0.20; // 20% creator commission
+const COIN_TO_VND_RATE = 200; // 1 converted creator coin = ₫200 VND (adjust to match payout policy)
+const MIN_WITHDRAW_COINS = 10;
 const PLAY_BILLING_METHOD = "https://play.google.com/billing";
 
 const firebaseConfig = {
@@ -1771,7 +1885,6 @@ const renderedChatKeys = new Set();
 
 const offensiveWordsList = ["badword", "spam", "abuse", "scam", "hate", "toxic"];
 
-// Coin recharge packs matching the screenshot options + Play Billing SKUs
 const coinRechargePacks = [
   { id: 'pack_5_13', sku: 'vibepulse_coins_5_13', baseCoins: 5, bonusCoins: 13, displayPrice: '₫2,000', currency: 'VND', amountValue: '2000' },
   { id: 'pack_70_47', sku: 'vibepulse_coins_70_47', baseCoins: 70, bonusCoins: 47, displayPrice: '₫26,600', currency: 'VND', amountValue: '26600' },
@@ -2162,8 +2275,13 @@ function loadPersistedCounters() {
 }
 
 function formatCommissionDisplay(val) {
-  const num = Number(val || 0);
+  const num = Math.max(0, Number(val || 0));
   return Number.isInteger(num) ? String(num) : num.toFixed(1);
+}
+
+function formatVndCash(amount) {
+  const rounded = Math.max(0, Math.round(Number(amount || 0)));
+  return "₫" + rounded.toLocaleString("en-US");
 }
 
 function renderCounters() {
@@ -2195,6 +2313,232 @@ function renderCounters() {
   if (profComm) profComm.innerText = formatCommissionDisplay(creatorCommissionCoins);
   if (profRose) profRose.innerText = String(currentRoseCount);
   if (profVisitors) profVisitors.innerText = String(myVisitorsCount);
+
+  refreshWalletModalUI();
+}
+
+function getBankStorageKey() {
+  const uid = getActiveUid() || "guest";
+  return "vibepulse_bank_" + uid;
+}
+
+function getWithdrawalHistoryKey() {
+  const uid = getActiveUid() || "guest";
+  return "vibepulse_withdrawals_" + uid;
+}
+
+function loadSavedBankAccount() {
+  try {
+    const raw = safeStorageGet(getBankStorageKey());
+    if (!raw) return { bankName: "", accountNumber: "", accountHolder: "" };
+    const parsed = JSON.parse(raw);
+    return {
+      bankName: parsed.bankName || "",
+      accountNumber: parsed.accountNumber || "",
+      accountHolder: parsed.accountHolder || ""
+    };
+  } catch (_) {
+    return { bankName: "", accountNumber: "", accountHolder: "" };
+  }
+}
+
+function saveBankAccountDetails() {
+  const bankNameEl = document.getElementById('wallet-bank-name');
+  const accNumEl = document.getElementById('wallet-account-number');
+  const accHolderEl = document.getElementById('wallet-account-holder');
+
+  const bankName = (bankNameEl ? bankNameEl.value : "").trim();
+  const accountNumber = (accNumEl ? accNumEl.value : "").trim();
+  const accountHolder = (accHolderEl ? accHolderEl.value : "").trim().toUpperCase();
+
+  if (!bankName || !accountNumber || !accountHolder) {
+    alert("Please enter your Local Bank Name, Account Number, and Account Holder Name.");
+    return;
+  }
+  if (accHolderEl) accHolderEl.value = accountHolder;
+
+  const payload = { bankName, accountNumber, accountHolder };
+  safeStorageSet(getBankStorageKey(), JSON.stringify(payload));
+
+  const uid = getActiveUid();
+  if (db && uid && !isExplicitlySignedOut) {
+    db.collection("users").doc(uid).set({
+      withdrawalBank: payload,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(() => {});
+  }
+
+  alert("Designated local bank account saved!");
+}
+
+function applyBankPresetToInput() {
+  const preset = document.getElementById('wallet-bank-preset');
+  const bankNameEl = document.getElementById('wallet-bank-name');
+  if (preset && bankNameEl && preset.value) {
+    bankNameEl.value = preset.value;
+  }
+}
+
+function updateWithdrawalEstimate() {
+  const input = document.getElementById('withdraw-coins-input');
+  const preview = document.getElementById('withdraw-payout-preview');
+  if (!input || !preview) return;
+  const coins = Math.max(0, parseFloat(input.value || "0") || 0);
+  preview.innerText = formatVndCash(coins * COIN_TO_VND_RATE);
+}
+
+function fillMaxWithdrawCoins() {
+  const input = document.getElementById('withdraw-coins-input');
+  if (!input) return;
+  input.value = formatCommissionDisplay(creatorCommissionCoins);
+  updateWithdrawalEstimate();
+}
+
+function loadWithdrawalHistory() {
+  try {
+    const raw = safeStorageGet(getWithdrawalHistoryKey());
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveWithdrawalHistory(list) {
+  safeStorageSet(getWithdrawalHistoryKey(), JSON.stringify(list.slice(0, 25)));
+}
+
+function renderWithdrawalHistory() {
+  const listEl = document.getElementById('wallet-withdrawal-history');
+  if (!listEl) return;
+  const items = loadWithdrawalHistory();
+
+  if (!items.length) {
+    listEl.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:10px;">No withdrawal requests yet.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(item => `
+    <div class="wallet-history-item">
+      <div>
+        <div style="font-weight:800; color:#fff;">${escapeHtml(formatCommissionDisplay(item.coins))} 💎 → <span style="color:var(--accent-green);">${escapeHtml(formatVndCash(item.cashVnd))}</span></div>
+        <div style="font-size:0.62rem; color:#a1a1aa;">${escapeHtml(item.bankName)} • ${escapeHtml(item.accountNumber)}</div>
+      </div>
+      <div style="font-size:0.62rem; font-weight:800; color:var(--accent-gold); white-space:nowrap;">${escapeHtml(item.status || 'Pending')}</div>
+    </div>
+  `).join('');
+}
+
+function refreshWalletModalUI() {
+  const availEl = document.getElementById('wallet-available-coins');
+  const estCashEl = document.getElementById('wallet-est-cash');
+  const shopCoinsEl = document.getElementById('wallet-shopping-coins');
+  const rateInfoEl = document.getElementById('wallet-rate-info');
+
+  if (availEl) availEl.innerText = `${formatCommissionDisplay(creatorCommissionCoins)} 💎`;
+  if (estCashEl) estCashEl.innerText = formatVndCash(creatorCommissionCoins * COIN_TO_VND_RATE);
+  if (shopCoinsEl) shopCoinsEl.innerText = `${currentCoinsCount.toLocaleString()} 🪙`;
+  if (rateInfoEl) rateInfoEl.innerText = `1 💎 = ₫${COIN_TO_VND_RATE} • Min ${MIN_WITHDRAW_COINS} 💎`;
+
+  updateWithdrawalEstimate();
+  renderWithdrawalHistory();
+}
+
+function openWalletModal() {
+  const bank = loadSavedBankAccount();
+  const bankNameEl = document.getElementById('wallet-bank-name');
+  const accNumEl = document.getElementById('wallet-account-number');
+  const accHolderEl = document.getElementById('wallet-account-holder');
+
+  if (bankNameEl) bankNameEl.value = bank.bankName;
+  if (accNumEl) accNumEl.value = bank.accountNumber;
+  if (accHolderEl) accHolderEl.value = bank.accountHolder;
+
+  refreshWalletModalUI();
+  openTikTokModal('wallet-modal');
+}
+
+async function submitCreatorWithdrawal() {
+  const bankName = (document.getElementById('wallet-bank-name')?.value || "").trim();
+  const accountNumber = (document.getElementById('wallet-account-number')?.value || "").trim();
+  const accountHolder = (document.getElementById('wallet-account-holder')?.value || "").trim().toUpperCase();
+  const amountRaw = parseFloat(document.getElementById('withdraw-coins-input')?.value || "0") || 0;
+  const withdrawCoins = Number(amountRaw.toFixed(1));
+
+  if (!bankName || !accountNumber || !accountHolder) {
+    alert("Please enter and save your designated local bank name, account number, and account holder name first.");
+    return;
+  }
+  if (withdrawCoins < MIN_WITHDRAW_COINS) {
+    alert(`Minimum withdrawal is ${MIN_WITHDRAW_COINS} creator coins.`);
+    return;
+  }
+  if (withdrawCoins > creatorCommissionCoins) {
+    alert(`Insufficient withdrawable creator coins. Available: ${formatCommissionDisplay(creatorCommissionCoins)} 💎.`);
+    return;
+  }
+
+  const btn = document.getElementById('submit-withdrawal-btn');
+  if (btn) btn.disabled = true;
+
+  try {
+    const cashVnd = Math.round(withdrawCoins * COIN_TO_VND_RATE);
+    const bankDetails = { bankName, accountNumber, accountHolder };
+    safeStorageSet(getBankStorageKey(), JSON.stringify(bankDetails));
+
+    creatorCommissionCoins = Number(Math.max(0, creatorCommissionCoins - withdrawCoins).toFixed(1));
+    renderCounters();
+
+    const uid = getActiveUid() || ensureDeviceUser().uid;
+    const creatorName = getActiveName();
+    const record = {
+      id: "wd_" + Date.now(),
+      uid,
+      creatorName,
+      coins: withdrawCoins,
+      cashVnd,
+      currency: "VND",
+      bankName,
+      accountNumber,
+      accountHolder,
+      status: "Pending Bank Transfer",
+      createdAt: new Date().toISOString()
+    };
+
+    const history = loadWithdrawalHistory();
+    history.unshift(record);
+    saveWithdrawalHistory(history);
+    renderWithdrawalHistory();
+    syncCoinsToDb(uid);
+
+    if (db) {
+      await db.collection("users").doc(uid).set({
+        withdrawalBank: bankDetails,
+        creatorCommissionCoins,
+        lastActive: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(() => {});
+
+      await db.collection("users").doc(uid).collection("withdrawals").add({
+        ...record,
+        createdAtMs: Date.now(),
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(() => {});
+
+      await db.collection("withdrawal_requests").add({
+        ...record,
+        createdAtMs: Date.now(),
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(() => {});
+    }
+
+    const inputEl = document.getElementById('withdraw-coins-input');
+    if (inputEl) inputEl.value = "";
+    updateWithdrawalEstimate();
+    alert(`Withdrawal request submitted!\n\nAmount: ${formatCommissionDisplay(withdrawCoins)} 💎 (${formatVndCash(cashVnd)})\nBank: ${bankName}\nAccount: ${accountNumber}`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function getSelectedCoinPack() {
@@ -2462,6 +2806,10 @@ function escapeHtml(str) {
   }[m]));
 }
 
+function escapeJsArg(str) {
+  return escapeHtml(String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+}
+
 function isChatNearBottom(container, threshold = 48) {
   if (!container) return true;
   return (container.scrollHeight - container.clientHeight - container.scrollTop) <= threshold;
@@ -2537,12 +2885,12 @@ function appendChatBubble(sender, text, avatarUrl = "", senderUid = "", key = ""
   const bubble = document.createElement('div');
   bubble.className = 'chat-bubble';
   bubble.innerHTML = `
-    <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeHtml(safeSender)}', '${escapeHtml(avatarUrl)}', '${escapeHtml(senderUid)}')">
+    <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeJsArg(safeSender)}', '${escapeJsArg(avatarUrl)}', '${escapeJsArg(senderUid)}')">
       <div class="avatar-ring-img">
         ${avatarUrl ? `<img src="${escapeHtml(avatarUrl)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(initial)}
       </div>
     </div>
-    <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeHtml(safeSender)}', '${escapeHtml(avatarUrl)}', '${escapeHtml(senderUid)}')">@${escapeHtml(safeSender)}:</b> ${escapeHtml(safeText)}</div>
+    <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeJsArg(safeSender)}', '${escapeJsArg(avatarUrl)}', '${escapeJsArg(senderUid)}')">@${escapeHtml(safeSender)}:</b> ${escapeHtml(safeText)}</div>
   `;
   container.appendChild(bubble);
   if (shouldStickBottom) {
@@ -2575,11 +2923,11 @@ function renderFreeGiftsPicker() {
 
     const tagHtml = (gift.coinCost && gift.coinCost > 0)
       ? `<div class="coin-cost-tag">🪙 ${gift.coinCost} Coins 🔊 • Send</div>`
-      : `<div class="free-gift-tag">FREE 🔊 • ${gift.vibe}</div>`;
+      : `<div class="free-gift-tag">FREE 🔊 • ${escapeHtml(gift.vibe)}</div>`;
 
     card.innerHTML = `
       <div class="free-gift-icon">${gift.icon}</div>
-      <div class="free-gift-name">${gift.name}</div>
+      <div class="free-gift-name">${escapeHtml(gift.name)}</div>
       ${tagHtml}
     `;
     grid.appendChild(card);
@@ -2597,7 +2945,7 @@ function syncCoinsToDb(uid) {
   if (!db || !uid || isExplicitlySignedOut) return;
   db.collection("users").doc(uid).set({
     uid: uid,
-    isOnline: true,
+    isOnline: !document.hidden && navigator.onLine,
     coinsBalance: currentCoinsCount,
     creatorCommissionCoins: creatorCommissionCoins,
     rosesSent: currentRoseCount,
@@ -2786,6 +3134,9 @@ function syncUserProfileToDb() {
       if (typeof data.visitorsCount === "number") {
         myVisitorsCount = Math.max(myVisitorsCount, data.visitorsCount);
       }
+      if (data.withdrawalBank && !safeStorageGet(getBankStorageKey())) {
+        safeStorageSet(getBankStorageKey(), JSON.stringify(data.withdrawalBank));
+      }
       renderCounters();
       if (typeof data.followingCount === "number") {
         const followingEl = document.getElementById('stat-following');
@@ -2814,8 +3165,8 @@ function renderAllAvatars() {
   const mod = document.getElementById('my-profile-avatar-display');
   const name = getActiveName();
   const uidText = getActiveUid() || "Signed Out";
-  if (top) top.innerHTML = myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : name.charAt(0).toUpperCase();
-  if (mod) mod.innerHTML = myAvatarPhotoUrl ? `<img src="${myAvatarPhotoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : name.charAt(0).toUpperCase();
+  if (top) top.innerHTML = myAvatarPhotoUrl ? `<img src="${escapeHtml(myAvatarPhotoUrl)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : escapeHtml(name.charAt(0).toUpperCase());
+  if (mod) mod.innerHTML = myAvatarPhotoUrl ? `<img src="${escapeHtml(myAvatarPhotoUrl)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : escapeHtml(name.charAt(0).toUpperCase());
   const cardName = document.getElementById('profile-card-name');
   const cardUid = document.getElementById('profile-card-uid');
   if (cardName) cardName.innerText = name;
@@ -3045,7 +3396,7 @@ function openVisitedUserProfile(name, avatarUrl, uid) {
 
   const avDisp = document.getElementById('visited-avatar-display');
   if (avDisp) {
-    avDisp.innerHTML = currentVisitedUser.avatar ? `<img src="${currentVisitedUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : currentVisitedUser.name.charAt(0).toUpperCase();
+    avDisp.innerHTML = currentVisitedUser.avatar ? `<img src="${escapeHtml(currentVisitedUser.avatar)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : escapeHtml(currentVisitedUser.name.charAt(0).toUpperCase());
   }
 
   loadVisitedUserVideos(currentVisitedUser.uid, currentVisitedUser.name);
@@ -3068,7 +3419,7 @@ function loadVisitedUserVideos(uid, authorName) {
         const post = docSnap.data();
         const card = document.createElement('div');
         card.style.cssText = "width: 100%; height: 85px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
-        card.innerHTML = `<video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" muted></video>`;
+        card.innerHTML = `<video src="${escapeHtml(post.videoUrl)}" style="width: 100%; height: 100%; object-fit: cover;" muted></video>`;
         card.onclick = () => playChannelVideo(post.videoUrl, post.title || `@${authorName}`);
         grid.appendChild(card);
       });
@@ -3132,33 +3483,33 @@ function loadUgcVideoFeed() {
           const item = document.createElement('div');
           item.className = 'video-feed-item';
           item.dataset.postId = postId;
-          let deleteBtnHtml = (myUid && post.authorUid === myUid) ? `<button type="button" class="video-delete-badge" onclick="deleteUgcPost('${postId}')">🗑️ Delete</button>` : '';
+          let deleteBtnHtml = (myUid && post.authorUid === myUid) ? `<button type="button" class="video-delete-badge" onclick="deleteUgcPost('${escapeJsArg(postId)}')">🗑️ Delete</button>` : '';
           const safeTitle = filterOffensiveWords(post.title || '');
           const safeCaption = filterOffensiveWords(post.caption || '#VibePulse');
-          const safeVideoUrl = post.videoUrl ? post.videoUrl.replace(/'/g, "\\'") : '';
+          const safeVideoUrl = post.videoUrl || '';
           const authorName = post.authorName || 'Creator';
           const authorAvatar = post.authorAvatar || '';
           const authorUid = post.authorUid || '';
 
           item.innerHTML = `
             ${deleteBtnHtml}
-            <video src="${post.videoUrl}" autoplay loop playsinline preload="auto"></video>
+            <video src="${escapeHtml(safeVideoUrl)}" autoplay loop playsinline preload="auto"></video>
             <div class="video-overlay-info">
               <div class="video-author-row">
-                <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${escapeHtml(authorName)}', '${escapeHtml(authorAvatar)}', '${escapeHtml(authorUid)}')">
+                <div class="avatar-ring-container" style="width:34px; height:34px;" onclick="openVisitedUserProfile('${escapeJsArg(authorName)}', '${escapeJsArg(authorAvatar)}', '${escapeJsArg(authorUid)}')">
                   <div class="avatar-ring-img">
                     ${authorAvatar ? `<img src="${escapeHtml(authorAvatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(authorName.charAt(0).toUpperCase())}
                   </div>
                 </div>
-                <div class="video-author-name" onclick="openVisitedUserProfile('${escapeHtml(authorName)}', '${escapeHtml(authorAvatar)}', '${escapeHtml(authorUid)}')">@${escapeHtml(authorName)} ${safeTitle ? '• ' + escapeHtml(safeTitle) : ''}</div>
-                <button type="button" class="follow-action-btn" onclick="toggleFollowUser('${escapeHtml(authorName)}', this)">Follow</button>
+                <div class="video-author-name" onclick="openVisitedUserProfile('${escapeJsArg(authorName)}', '${escapeJsArg(authorAvatar)}', '${escapeJsArg(authorUid)}')">@${escapeHtml(authorName)} ${safeTitle ? '• ' + escapeHtml(safeTitle) : ''}</div>
+                <button type="button" class="follow-action-btn" onclick="toggleFollowUser('${escapeJsArg(authorName)}', this)">Follow</button>
               </div>
               <div class="video-caption">${escapeHtml(safeCaption)}</div>
             </div>
             <div class="video-side-actions">
               <button type="button" class="video-action-btn" onclick="openFreeGiftsModal()">🪙<span>Get Coins</span></button>
-              <button type="button" class="video-action-btn" onclick="openShareModal('${safeVideoUrl}')">🔗<span>Share</span></button>
-              <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${safeVideoUrl}', '${escapeHtml(safeTitle)}')">🔄<span>Repost</span></button>
+              <button type="button" class="video-action-btn" onclick="openShareModal('${escapeJsArg(safeVideoUrl)}')">🔗<span>Share</span></button>
+              <button type="button" class="video-action-btn" onclick="repostCurrentVideo('${escapeJsArg(safeVideoUrl)}', '${escapeJsArg(safeTitle)}')">🔄<span>Repost</span></button>
             </div>
           `;
           feedContainer.appendChild(item);
@@ -3197,7 +3548,7 @@ function loadMyChannelVideos() {
           const card = document.createElement('div');
           card.style.cssText = "width: 100%; height: 95px; background: #000; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer;";
           card.innerHTML = `
-            <video src="${post.videoUrl}" style="width: 100%; height: 100%; object-fit: cover;" preload="metadata" muted></video>
+            <video src="${escapeHtml(post.videoUrl)}" style="width: 100%; height: 100%; object-fit: cover;" preload="metadata" muted></video>
             <div style="position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.58rem; padding: 2px 5px; border-radius: 4px;">▶ Play</div>
           `;
           card.onclick = () => playChannelVideo(post.videoUrl, post.title);
@@ -3221,7 +3572,7 @@ function playChannelVideo(videoUrl, title) {
 
   preview.innerHTML = `
     <div style="width:100%; height:100%; position:relative; background:#000; display:flex; justify-content:center; align-items:center;">
-      <video id="active-channel-player" src="${videoUrl}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+      <video id="active-channel-player" src="${escapeHtml(videoUrl)}" autoplay controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
       <div style="position:absolute; top:96px; left:14px; color:#fff; font-weight:bold; font-size:0.85rem; text-shadow:0 2px 4px rgba(0,0,0,0.9); z-index:100; pointer-events:none;">
         📺 ${escapeHtml(title || 'Channel Video')}
       </div>
@@ -3868,7 +4219,7 @@ function openPkInviteModal() {
           </div>
           <div><strong style="font-size:0.75rem; color:#fff;">@${escapeHtml(user.name || 'Creator')}</strong><div style="font-size:0.6rem; color:#22c55e;">🟢 Online</div></div>
         </div>
-        <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.68rem;" onclick="sendPkBattleInvite('${escapeHtml(user.uid)}', '${escapeHtml(user.name || 'Creator')}')">⚔️ Invite PK</button>
+        <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:0.68rem;" onclick="sendPkBattleInvite('${escapeJsArg(user.uid)}', '${escapeJsArg(user.name || 'Creator')}')">⚔️ Invite PK</button>
       `;
       list.appendChild(row);
     });
@@ -4273,13 +4624,13 @@ function loadModalChatMessages() {
       div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff; display:flex; align-items:center; gap:8px; flex-shrink:0;";
       const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
       div.innerHTML = `
-        <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeHtml(msg.sender)}', '${escapeHtml(msg.avatar || '')}', '${escapeHtml(msg.senderUid || '')}')">
+        <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeJsArg(msg.sender)}', '${escapeJsArg(msg.avatar || '')}', '${escapeJsArg(msg.senderUid || '')}')">
           <div class="avatar-ring-img">
             ${msg.avatar ? `<img src="${escapeHtml(msg.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(initial)}
           </div>
         </div>
-        <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeHtml(msg.sender)}', '${escapeHtml(msg.avatar || '')}', '${escapeHtml(msg.senderUid || '')}')">@${escapeHtml(msg.sender)}:</b> ${escapeHtml(filterOffensiveWords(msg.text))}</div>
-        <button type="button" class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="startP2pCallWithUser('${escapeHtml(msg.senderUid || '')}', '${escapeHtml(msg.sender || 'Creator')}')">📞 Call</button>
+        <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeJsArg(msg.sender)}', '${escapeJsArg(msg.avatar || '')}', '${escapeJsArg(msg.senderUid || '')}')">@${escapeHtml(msg.sender)}:</b> ${escapeHtml(filterOffensiveWords(msg.text))}</div>
+        <button type="button" class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="startP2pCallWithUser('${escapeJsArg(msg.senderUid || '')}', '${escapeJsArg(msg.sender || 'Creator')}')">📞 Call</button>
       `;
       listContainer.appendChild(div);
     });
@@ -4571,7 +4922,7 @@ function triggerAction(action) {
   const preview = document.getElementById('preview-area');
   if (action === 'jukebox') {
     const chipsHtml = jukeboxQuickPicks.map(p =>
-      `<button type="button" class="jukebox-chip-btn" onclick="loadQuickJukeboxTrack('${p.url}')">${escapeHtml(p.label)}</button>`
+      `<button type="button" class="jukebox-chip-btn" onclick="loadQuickJukeboxTrack('${escapeJsArg(p.url)}')">${escapeHtml(p.label)}</button>`
     ).join('');
     preview.innerHTML = `
       <div class="media-placeholder">
@@ -4632,15 +4983,15 @@ function renderJukeboxHistory() {
   if (!histEl || jukeboxHistory.length === 0) return;
   histEl.innerHTML = `<div style="font-size:0.65rem; color:var(--accent-cyan); font-weight:bold;">Recent Tracks:</div>` +
     jukeboxHistory.slice(0, 3).map(id =>
-      `<button type="button" style="background:rgba(255,255,255,0.06); border:1px solid #27272a; color:#e4e4e7; padding:4px 8px; border-radius:6px; font-size:0.66rem; text-align:left; cursor:pointer;" onclick="playYouTubeById('${id}')">▶ YouTube ID: ${id}</button>`
+      `<button type="button" style="background:rgba(255,255,255,0.06); border:1px solid #27272a; color:#e4e4e7; padding:4px 8px; border-radius:6px; font-size:0.66rem; text-align:left; cursor:pointer;" onclick="playYouTubeById('${escapeJsArg(id)}')">▶ YouTube ID: ${escapeHtml(id)}</button>`
     ).join('');
 }
 
 function playYouTubeById(videoId) {
   const frame = document.getElementById('youtube-player-frame');
   if (!frame || !videoId) return;
-  const loopParam = jukeboxLoopEnabled ? `&loop=1&playlist=${videoId}` : '';
-  frame.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1${loopParam}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  const loopParam = jukeboxLoopEnabled ? `&loop=1&playlist=${encodeURIComponent(videoId)}` : '';
+  frame.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1${loopParam}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   jukeboxHistory = [videoId, ...jukeboxHistory.filter(x => x !== videoId)].slice(0, 6);
   renderJukeboxHistory();
 }
