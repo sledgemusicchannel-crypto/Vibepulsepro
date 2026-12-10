@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
 const VIBE_PULSE_FEATURE_INDEX = {
-  version: "v3-indexed-v2",
-  updatedAt: "2026-12-09",
+  version: "v3-indexed-v3",
+  updatedAt: "2026-12-10",
   selectors: {
     headerMenu: "feature-dropdown-menu",
     feed: "ugc-video-feed",
@@ -2645,10 +2645,16 @@ async function openSelectedCoinDetailModal() {
   const statusEl = document.getElementById('billing-environment-status');
   openTikTokModal('coin-purchase-detail-modal');
 
+  const isStandaloneTwa =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    document.referrer.startsWith("android-app://");
   const service = await getPlayBillingService();
   if (!service) {
     if (statusEl) {
-      statusEl.innerHTML = `⚠️ <b>Browser / Non-TWA Mode:</b> Google Play Billing requires opening the Google Play-installed TWA app with <code>playBilling</code> enabled. Testing fallback is available below.`;
+      const modeHint = isStandaloneTwa
+        ? "TWA window detected, but Digital Goods / Play Billing bridge did not bind yet (verify assetlinks.json + internal testing install)."
+        : "Browser / Custom Tab mode detected (top URL bar visible). Open VibePulsePro full-screen from your app drawer after internal testing install.";
+      statusEl.innerHTML = `⚠️ <b>Play Billing Bridge Inactive:</b> ${modeHint} Testing fallback is available below.`;
     }
     return;
   }
