@@ -13,10 +13,11 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script>
 const VIBE_PULSE_FEATURE_INDEX = {
-  version: "v3-indexed-v3",
-  updatedAt: "2026-12-10",
+  version: "v4-indexed-pk4-mod",
+  updatedAt: "2026-12-11",
   selectors: {
     headerMenu: "feature-dropdown-menu",
     feed: "ugc-video-feed",
@@ -28,6 +29,7 @@ const VIBE_PULSE_FEATURE_INDEX = {
     plusModal: "plus-modal",
     pkInviteModal: "pk-invite-modal",
     pkIncomingModal: "pk-incoming-modal",
+    moderatorModal: "moderator-manage-modal",
     storyModal: "highlight-story-modal",
     uploadModal: "upload-video-modal",
     commentsModal: "comments-modal",
@@ -45,6 +47,7 @@ const VIBE_PULSE_FEATURE_INDEX = {
     saveBankAccountDetails: (...args) => typeof saveBankAccountDetails === "function" ? saveBankAccountDetails(...args) : null,
     openSelectedCoinDetailModal: (...args) => typeof openSelectedCoinDetailModal === "function" ? openSelectedCoinDetailModal(...args) : null,
     purchaseSelectedCoinPackWithPlayBilling: (...args) => typeof purchaseSelectedCoinPackWithPlayBilling === "function" ? purchaseSelectedCoinPackWithPlayBilling(...args) : null,
+    openModeratorModal: (...args) => typeof openModeratorModal === "function" ? openModeratorModal(...args) : null,
     getFeatureIndex: () => Object.freeze({
       version: VIBE_PULSE_FEATURE_INDEX.version,
       updatedAt: VIBE_PULSE_FEATURE_INDEX.updatedAt,
@@ -63,7 +66,6 @@ const VIBE_PULSE_FEATURE_INDEX = {
 window.VIBE_PULSE_FEATURE_INDEX = VIBE_PULSE_FEATURE_INDEX;
 window.getFeatureIndex = VIBE_PULSE_FEATURE_INDEX.functions.getFeatureIndex;
 window.getFeatureEntry = VIBE_PULSE_FEATURE_INDEX.functions.getFeatureEntry;
-
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -605,9 +607,20 @@ html, body {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
   background: #111;
   position: relative;
+}
+
+.pk-split-container.pk-grid-2 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+}
+
+.pk-split-container.pk-grid-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
 }
 
 .pk-pane {
@@ -618,22 +631,31 @@ html, body {
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  border: 1px solid #333;
+  border: 1px solid #27272a;
 }
 
 .pk-pane video { width: 100%; height: 100%; object-fit: cover; }
 
 .pk-label-tag {
   position: absolute;
-  top: 66px;
-  left: 12px;
-  background: rgba(0,0,0,0.75);
-  padding: 5px 10px;
+  top: 60px;
+  left: 8px;
+  background: rgba(0,0,0,0.78);
+  padding: 4px 8px;
   border-radius: 6px;
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   font-weight: bold;
   color: var(--accent-cyan);
   z-index: 10;
+  max-width: calc(100% - 16px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pk-grid-4 .pk-pane:nth-child(3) .pk-label-tag,
+.pk-grid-4 .pk-pane:nth-child(4) .pk-label-tag {
+  top: 8px;
 }
 
 .live-pk-controls-row {
@@ -672,8 +694,8 @@ html, body {
   position: absolute;
   top: 42px;
   right: 0;
-  width: min(240px, calc(100vw - 28px));
-  max-height: min(62vh, 420px);
+  width: min(248px, calc(100vw - 28px));
+  max-height: min(62vh, 440px);
   overflow-y: auto;
   padding: 10px;
   gap: 8px;
@@ -1369,7 +1391,8 @@ html, body {
 
   <div class="feature-menu-panel" id="feature-dropdown-menu">
     <button type="button" class="menu-item-btn" onclick="openGlobalChatTab(); toggleFeatureMenu();">💬 Global Lounge Chat Tab</button>
-    <button type="button" class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live &amp; PK Battle</button>
+    <button type="button" class="menu-item-btn" onclick="startLiveCamera(); toggleFeatureMenu();">🔴 Go Live &amp; 4-Way PK Battle</button>
+    <button type="button" class="menu-item-btn" onclick="openModeratorModal(); toggleFeatureMenu();">🛡️ Channel Moderators &amp; Chat Filter</button>
     <button type="button" class="menu-item-btn" onclick="openVideoCallModal(); toggleFeatureMenu();">📞 Voice &amp; Video Call</button>
     <button type="button" class="menu-item-btn" onclick="triggerAction('jukebox'); toggleFeatureMenu();">🎵 YouTube Jukebox</button>
     <button type="button" class="menu-item-btn" onclick="openFreeGiftsModal(); toggleFeatureMenu();">🪙 Coins (<span id="menu-coin-count">100</span>) &amp; 🎁 Gifts (<span id="menu-rose-count">0</span>)</button>
@@ -1381,6 +1404,8 @@ html, body {
       <div style="font-size:0.7rem; font-weight:bold; color:var(--accent-cyan);">📻 LAUNCHcast / Online Radio</div>
       <select class="radio-select-menu" id="radio-station-select" onchange="changeRadioStation(this.value)">
         <option value="lofi">🎧 Chill &amp; Groove Salad Live</option>
+        <option value="reggae">🌴 Reggae &amp; Dub Vibes Live</option>
+        <option value="afrobeats">🥁 Afrobeats &amp; Afro-Groove Live</option>
         <option value="retro90s">📻 80s &amp; 90s Retro Hits Live</option>
         <option value="hiphop">🎤 Beats &amp; Urban Flow Live</option>
         <option value="rnb">🎶 Soul &amp; Vocal Chill Live</option>
@@ -1474,6 +1499,48 @@ html, body {
     <button type="button" class="nav-item" onclick="openGlobalChatTab()">💬<span>Chat</span></button>
     <button type="button" class="nav-item" onclick="openTikTokModal('profile-modal')">👤<span>Profile</span></button>
   </nav>
+</div>
+
+<!-- Moderator & Chat Safety Management Modal -->
+<div class="tiktok-modal" id="moderator-manage-modal" onclick="if(event.target === this) closeTikTokModal('moderator-manage-modal')">
+  <div class="modal-body-container">
+    <div class="modal-header">
+      <span>🛡️ Channel Moderators &amp; Chat Safety</span>
+      <span class="modal-close" onclick="closeTikTokModal('moderator-manage-modal')">✕</span>
+    </div>
+
+    <div class="detail-summary-card">
+      <div style="font-size:0.76rem; font-weight:800; color:var(--accent-cyan);">👮 Assign Channel Moderator</div>
+      <p style="font-size:0.68rem; color:#a1a1aa;">Moderators can block disruptive guests and filter offensive comments during your Live &amp; 4-Way PK broadcasts.</p>
+      <div style="display:flex; gap:6px;">
+        <input type="text" class="input-field" id="mod-handle-input" placeholder="Creator Handle or UID (e.g., @ModAlex)">
+        <button type="button" class="btn btn-primary" onclick="addChannelModerator()">+ Add</button>
+      </div>
+      <div id="channel-moderators-list" class="wallet-history-list" style="max-height:110px;">
+        <div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:8px;">No moderators assigned yet.</div>
+      </div>
+    </div>
+
+    <div class="detail-summary-card">
+      <div style="font-size:0.76rem; font-weight:800; color:var(--accent-pink);">🚫 Blocked Guests (Live / PK / Chat)</div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" class="input-field" id="block-user-input" placeholder="Guest Handle or UID to block">
+        <button type="button" class="btn btn-danger" onclick="blockGuestByHandle()">Block</button>
+      </div>
+      <div id="blocked-users-list" class="wallet-history-list" style="max-height:110px;">
+        <div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:8px;">No blocked guests.</div>
+      </div>
+    </div>
+
+    <div class="detail-summary-card">
+      <div style="font-size:0.76rem; font-weight:800; color:var(--accent-gold);">🤬 Custom Offensive Word Filter</div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" class="input-field" id="custom-filter-word-input" placeholder="Add blocked word or phrase">
+        <button type="button" class="btn btn-secondary" onclick="addCustomBlockedWord()">Add Word</button>
+      </div>
+      <div id="custom-filter-words-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;"></div>
+    </div>
+  </div>
 </div>
 
 <!-- Creator Wallet & Local Bank Cash-Out Modal -->
@@ -1661,19 +1728,19 @@ html, body {
     <div class="modal-header"><span>🎥 Create &amp; Post Content</span><span class="modal-close" onclick="closeTikTokModal('plus-modal')">✕</span></div>
     <button type="button" class="btn btn-primary" onclick="openUploadVideoModal()">📤 Upload Video with Title &amp; Description</button>
     <button type="button" class="btn btn-secondary" onclick="openHighlightStoryModal()">✨ Add Highlight Story</button>
-    <button type="button" class="btn btn-secondary" onclick="startLiveCamera()">🔴 Go Live &amp; PK Battle</button>
+    <button type="button" class="btn btn-secondary" onclick="startLiveCamera()">🔴 Go Live &amp; 4-Way PK Battle</button>
   </div>
 </div>
 
-<!-- PK Battle Invitation & Matchmaking Modal -->
+<!-- PK Battle Invitation & Matchmaking Modal (Up to 4 People) -->
 <div class="tiktok-modal" id="pk-invite-modal" onclick="if(event.target === this) closeTikTokModal('pk-invite-modal')">
   <div class="modal-body-container">
-    <div class="modal-header"><span>⚔️ PK Battle Matchmaking &amp; Creator Lobby</span><span class="modal-close" onclick="closeTikTokModal('pk-invite-modal')">✕</span></div>
-    <p style="font-size:0.75rem; color:#a1a1aa;">Online creators active in the last 2 minutes:</p>
+    <div class="modal-header"><span>⚔️ 4-Way PK Battle Matchmaking</span><span class="modal-close" onclick="closeTikTokModal('pk-invite-modal')">✕</span></div>
+    <p style="font-size:0.75rem; color:#a1a1aa;">Invite up to 3 creators (4-person PK) active in the last 2 minutes:</p>
     <div id="online-creators-pk-list" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; background:#09090b; padding:8px; border-radius:8px;">
       <div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">Searching for online creators...</div>
     </div>
-    <button type="button" class="btn btn-secondary" onclick="closeTikTokModal('pk-invite-modal')">Cancel</button>
+    <button type="button" class="btn btn-secondary" onclick="closeTikTokModal('pk-invite-modal')">Close</button>
   </div>
 </div>
 
@@ -1682,7 +1749,7 @@ html, body {
   <div class="modal-body-container" style="text-align:center;">
     <div class="modal-header"><span>⚔️ Incoming PK Battle Challenge!</span><span class="modal-close" onclick="closeTikTokModal('pk-incoming-modal')">✕</span></div>
     <div style="font-size:1.1rem; font-weight:bold; color:var(--accent-pink); margin:10px 0;" id="incoming-challenger-name">@Creator</div>
-    <p style="font-size:0.78rem; color:#a1a1aa;">Has challenged you to a live 1v1 PK Battle! Accept to stream side-by-side.</p>
+    <p style="font-size:0.78rem; color:#a1a1aa;">Has challenged you to a Live PK Battle! Accept to stream in the PK arena.</p>
     <div style="display:flex; gap:10px; margin-top:10px;">
       <button type="button" class="btn btn-primary" style="flex:1; background:var(--accent-green);" onclick="acceptPkBattleInvitation()">✅ Accept &amp; Go Live</button>
       <button type="button" class="btn btn-danger" style="flex:1;" onclick="declinePkBattleInvitation()">❌ Decline</button>
@@ -1772,7 +1839,7 @@ html, body {
       <span>💬 Global Lounge Live Chat Tab</span>
       <span class="modal-close" onclick="closeTikTokModal('global-chat-modal')">✕</span>
     </div>
-    <p style="font-size:0.75rem; color:#a1a1aa;">Swipe up/down or use ▲/▼ to scroll messages. Tap any avatar to open their channel, follow, or call:</p>
+    <p style="font-size:0.75rem; color:#a1a1aa;">Swipe up/down to scroll messages. Tap any avatar to open their channel, follow, or call:</p>
     <div id="global-modal-messages-list" style="display:flex; flex-direction:column; gap:6px; background:#09090b; padding:8px; border-radius:8px;"></div>
     <div style="display:flex; gap:6px;">
       <input type="text" id="global-modal-chat-input" class="input-field" placeholder="Say hello to everyone..." onkeydown="if(event.key==='Enter') sendModalChatMessage()">
@@ -1849,7 +1916,10 @@ html, body {
         <div><div style="font-weight: bold; font-size: 0.88rem;" id="stat-roses">0</div><div style="font-size: 0.62rem; color: #a1a1aa;">Gifts 🎁</div></div>
       </div>
 
-      <button type="button" class="btn btn-green" style="width:100%; margin-top:10px;" onclick="closeTikTokModal('profile-modal'); openWalletModal();">💼 Open Creator Wallet &amp; Bank Withdrawal</button>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" class="btn btn-green" style="flex:1;" onclick="closeTikTokModal('profile-modal'); openWalletModal();">💼 Creator Wallet</button>
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeTikTokModal('profile-modal'); openModeratorModal();">🛡️ Moderators</button>
+      </div>
     </div>
 
     <div style="border-top: 1px solid #27272a; padding-top: 8px;">
@@ -1877,8 +1947,8 @@ html, body {
 const APP_BASE_PATH = "/Vibepulsepro";
 const APP_ORIGIN_URL = "https://sledgemusicchannel-crypto.github.io/Vibepulsepro/";
 const DEFAULT_VIRTUAL_COINS = 100;
-const CREATOR_COMMISSION_RATE = 0.20; // 20% creator commission
-const COIN_TO_VND_RATE = 200; // 1 converted creator coin = ₫200 VND (adjust to match payout policy)
+const CREATOR_COMMISSION_RATE = 0.20;
+const COIN_TO_VND_RATE = 200;
 const MIN_WITHDRAW_COINS = 10;
 const PLAY_BILLING_METHOD = "https://play.google.com/billing";
 
@@ -1928,6 +1998,7 @@ let activeSignalUnsubscribe = null;
 let isCallMuted = false;
 let isCallVideoOff = false;
 let isPkActive = false;
+let pkGuestSlots = []; // Up to 3 remote/sim guests for 4-person PK
 let sharedAudioCtx = null;
 let jukeboxLoopEnabled = false;
 let jukeboxHistory = [];
@@ -1977,6 +2048,28 @@ const radioStationPresets = {
     ],
     notes: [220.00, 261.63, 329.63, 392.00],
     wave: "sine"
+  },
+  reggae: {
+    label: "Reggae & Dub Vibes",
+    urls: [
+      "https://ice2.somafm.com/suburbsofgoa-128-mp3",
+      "https://ice4.somafm.com/dubstep-128-aac",
+      "https://stream.radioparadise.com/global-192",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [130.81, 164.81, 196.00, 261.63],
+    wave: "triangle"
+  },
+  afrobeats: {
+    label: "Afrobeats & Afro-Groove",
+    urls: [
+      "https://stream.radioparadise.com/global-192",
+      "https://ice2.somafm.com/fluid-128-mp3",
+      "https://ice4.somafm.com/sonicuniverse-128-mp3",
+      "https://stream.radioparadise.com/mp3-192"
+    ],
+    notes: [146.83, 196.00, 220.00, 293.66],
+    wave: "triangle"
   },
   retro90s: {
     label: "80s & 90s Retro Hits",
@@ -2266,6 +2359,162 @@ function getActiveName() {
 
 function hasActiveSession() {
   return !isExplicitlySignedOut && Boolean(getActiveUid());
+}
+
+// --- Channel Moderator & Chat Safety System ---
+function getModStorageKey() {
+  return "vibepulse_mods_" + (getActiveUid() || "guest");
+}
+
+function getBlockedUsersStorageKey() {
+  return "vibepulse_blocked_" + (getActiveUid() || "guest");
+}
+
+function getCustomFilterWordsKey() {
+  return "vibepulse_filter_words_" + (getActiveUid() || "guest");
+}
+
+function loadChannelModerators() {
+  try {
+    const raw = safeStorageGet(getModStorageKey());
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) { return []; }
+}
+
+function saveChannelModerators(list) {
+  safeStorageSet(getModStorageKey(), JSON.stringify(list));
+  const uid = getActiveUid();
+  if (db && uid && !isExplicitlySignedOut) {
+    db.collection("users").doc(uid).set({ moderators: list }, { merge: true }).catch(() => {});
+  }
+}
+
+function loadBlockedGuests() {
+  try {
+    const raw = safeStorageGet(getBlockedUsersStorageKey());
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) { return []; }
+}
+
+function saveBlockedGuests(list) {
+  safeStorageSet(getBlockedUsersStorageKey(), JSON.stringify(list));
+  const uid = getActiveUid();
+  if (db && uid && !isExplicitlySignedOut) {
+    db.collection("users").doc(uid).set({ blockedGuests: list }, { merge: true }).catch(() => {});
+  }
+}
+
+function loadCustomBlockedWords() {
+  try {
+    const raw = safeStorageGet(getCustomFilterWordsKey());
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) { return []; }
+}
+
+function saveCustomBlockedWords(list) {
+  safeStorageSet(getCustomFilterWordsKey(), JSON.stringify(list));
+}
+
+function isUserBlocked(senderName, senderUid) {
+  const blocked = loadBlockedGuests();
+  const sName = String(senderName || "").toLowerCase().replace(/^@/, "");
+  const sUid = String(senderUid || "").toLowerCase();
+  return blocked.some(b => {
+    const cleanB = String(b || "").toLowerCase().replace(/^@/, "");
+    return cleanB && (cleanB === sName || (sUid && cleanB === sUid));
+  });
+}
+
+function openModeratorModal() {
+  renderModeratorLists();
+  openTikTokModal('moderator-manage-modal');
+}
+
+function addChannelModerator() {
+  const input = document.getElementById('mod-handle-input');
+  const val = (input ? input.value : "").trim().replace(/^@/, "");
+  if (!val) { alert("Enter a creator handle or UID."); return; }
+  const mods = loadChannelModerators();
+  if (!mods.includes(val)) {
+    mods.push(val);
+    saveChannelModerators(mods);
+  }
+  if (input) input.value = "";
+  renderModeratorLists();
+}
+
+function removeChannelModerator(val) {
+  const mods = loadChannelModerators().filter(m => m !== val);
+  saveChannelModerators(mods);
+  renderModeratorLists();
+}
+
+function blockGuestByHandle(explicitHandle) {
+  const input = document.getElementById('block-user-input');
+  const val = (explicitHandle || (input ? input.value : "")).trim().replace(/^@/, "");
+  if (!val) { alert("Enter a guest handle or UID to block."); return; }
+  const blocked = loadBlockedGuests();
+  if (!blocked.includes(val)) {
+    blocked.push(val);
+    saveBlockedGuests(blocked);
+  }
+  if (!explicitHandle && input) input.value = "";
+  renderModeratorLists();
+  startGlobalChatListener();
+}
+
+function unblockGuest(val) {
+  const blocked = loadBlockedGuests().filter(b => b !== val);
+  saveBlockedGuests(blocked);
+  renderModeratorLists();
+  startGlobalChatListener();
+}
+
+function addCustomBlockedWord() {
+  const input = document.getElementById('custom-filter-word-input');
+  const val = (input ? input.value : "").trim().toLowerCase();
+  if (!val) return;
+  const words = loadCustomBlockedWords();
+  if (!words.includes(val)) {
+    words.push(val);
+    saveCustomBlockedWords(words);
+  }
+  if (input) input.value = "";
+  renderModeratorLists();
+}
+
+function removeCustomBlockedWord(word) {
+  const words = loadCustomBlockedWords().filter(w => w !== word);
+  saveCustomBlockedWords(words);
+  renderModeratorLists();
+}
+
+function renderModeratorLists() {
+  const modListEl = document.getElementById('channel-moderators-list');
+  const blockListEl = document.getElementById('blocked-users-list');
+  const wordsEl = document.getElementById('custom-filter-words-list');
+
+  if (modListEl) {
+    const mods = loadChannelModerators();
+    modListEl.innerHTML = mods.length
+      ? mods.map(m => `<div class="wallet-history-item"><span>👮 @${escapeHtml(m)}</span><button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:0.62rem;" onclick="removeChannelModerator('${escapeJsArg(m)}')">Remove</button></div>`).join('')
+      : `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:8px;">No moderators assigned yet.</div>`;
+  }
+
+  if (blockListEl) {
+    const blocked = loadBlockedGuests();
+    blockListEl.innerHTML = blocked.length
+      ? blocked.map(b => `<div class="wallet-history-item"><span>🚫 @${escapeHtml(b)}</span><button type="button" class="btn btn-secondary" style="padding:3px 8px; font-size:0.62rem;" onclick="unblockGuest('${escapeJsArg(b)}')">Unblock</button></div>`).join('')
+      : `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:8px;">No blocked guests.</div>`;
+  }
+
+  if (wordsEl) {
+    const words = loadCustomBlockedWords();
+    wordsEl.innerHTML = words.map(w => `<span style="background:#27272a; border:1px solid #3f3f46; padding:3px 8px; border-radius:12px; font-size:0.65rem; display:inline-flex; align-items:center; gap:5px;">${escapeHtml(w)} <b style="cursor:pointer; color:var(--accent-pink);" onclick="removeCustomBlockedWord('${escapeJsArg(w)}')">✕</b></span>`).join('');
+  }
 }
 
 function getDocMillis(ts) {
@@ -2836,7 +3085,12 @@ function showOfflineFallbackScreen() {
 function filterOffensiveWords(text) {
   if (!text) return "";
   let filtered = text;
-  offensiveWordsList.forEach(w => filtered = filtered.replace(new RegExp(w, "gi"), "****"));
+  const allWords = [...offensiveWordsList, ...loadCustomBlockedWords()];
+  allWords.forEach(w => {
+    if (!w) return;
+    const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filtered = filtered.replace(new RegExp(escaped, "gi"), "****");
+  });
   return filtered;
 }
 
@@ -2931,6 +3185,7 @@ function attachChatScrollIsolation() {
 function appendChatBubble(sender, text, avatarUrl = "", senderUid = "", key = "", forceScrollBottom = false) {
   const container = document.getElementById('chat-messages-container');
   if (!container) return;
+  if (isUserBlocked(sender, senderUid)) return;
   if (key && renderedChatKeys.has(key)) return;
   if (key) renderedChatKeys.add(key);
 
@@ -3125,7 +3380,6 @@ function registerServiceWorkerSafe() {
 }
 
 registerServiceWorkerSafe();
-
 
 function stopDuetCameraStream() {
   const cam = document.getElementById('duet-preview-cam');
@@ -3328,36 +3582,43 @@ function submitCreateAccount() {
   const email = (document.getElementById('auth-email-input').value || '').trim();
   const password = (document.getElementById('auth-password-input').value || '').trim();
 
-  if (!email || !password || password.length < 6) {
-    alert("Please enter a valid email and a password of at least 6 characters.");
+  if (!email || !email.includes('@')) {
+    alert("Please enter a valid email address.");
+    return;
+  }
+  if (!password || password.length < 6) {
+    alert("Please enter a password of at least 6 characters.");
     return;
   }
 
   const displayName = handle || email.split('@')[0];
 
   if (auth) {
-    auth.createUserWithEmailAndPassword(email, password).then((cred) => {
+    auth.createUserWithEmailAndPassword(email, password).then(async (cred) => {
       if (previousUid && cred.user && previousUid !== cred.user.uid) {
         markPresenceOffline(previousUid);
       }
       isExplicitlySignedOut = false;
+      currentUser = cred.user;
       if (cred.user && displayName) {
-        cred.user.updateProfile({ displayName }).catch(() => {});
+        await cred.user.updateProfile({ displayName }).catch(() => {});
       }
+      safeStorageSet('vibepulse_uid', cred.user.uid);
       safeStorageSet('vibepulse_name', displayName);
       loadPersistedCounters();
       renderAllAvatars();
       renderCounters();
       syncUserProfileToDb();
+      startPresenceHeartbeat();
       startGlobalChatListener();
       loadModalChatMessages();
       closeTikTokModal('auth-account-modal');
       alert(`Account created! Welcome, @${displayName}.`);
     }).catch((err) => {
-      if (err.code === 'auth/email-already-in-use') {
+      if (err && err.code === 'auth/email-already-in-use') {
         submitEmailSignIn();
       } else {
-        alert("Sign-up notice: " + err.message);
+        alert("Sign-up notice: " + (err && err.message ? err.message : "Could not create account."));
       }
     });
   } else {
@@ -3382,18 +3643,21 @@ function submitEmailSignIn() {
         markPresenceOffline(previousUid);
       }
       isExplicitlySignedOut = false;
+      currentUser = cred.user;
       const name = handle || (cred.user && cred.user.displayName) || email.split('@')[0];
+      safeStorageSet('vibepulse_uid', cred.user.uid);
       safeStorageSet('vibepulse_name', name);
       loadPersistedCounters();
       renderAllAvatars();
       renderCounters();
       syncUserProfileToDb();
+      startPresenceHeartbeat();
       startGlobalChatListener();
       loadModalChatMessages();
       closeTikTokModal('auth-account-modal');
       alert(`Signed in as @${name}!`);
     }).catch((err) => {
-      alert("Sign-in notice: " + err.message);
+      alert("Sign-in notice: " + (err && err.message ? err.message : "Invalid credentials."));
     });
   } else {
     submitQuickCreatorLogin(handle || email.split('@')[0]);
@@ -3417,6 +3681,7 @@ function submitQuickCreatorLogin(customName) {
       renderAllAvatars();
       renderCounters();
       syncUserProfileToDb();
+      startPresenceHeartbeat();
       startGlobalChatListener();
       loadModalChatMessages();
     }).catch(() => {});
@@ -3796,9 +4061,10 @@ function openCommentsModal(postId) {
     if (snapshot.empty) { container.innerHTML = `<div style="font-size:0.75rem; color:#a1a1aa; text-align:center;">No comments yet. Be the first to comment!</div>`; return; }
     snapshot.forEach((doc) => {
       const com = doc.data();
+      if (isUserBlocked(com.sender, com.senderUid)) return;
       const div = document.createElement('div');
-      div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff;";
-      div.innerHTML = `<b>@${escapeHtml(com.sender)}:</b> ${escapeHtml(filterOffensiveWords(com.text))}`;
+      div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff; display:flex; justify-content:space-between; align-items:center; gap:6px;";
+      div.innerHTML = `<span><b>@${escapeHtml(com.sender)}:</b> ${escapeHtml(filterOffensiveWords(com.text))}</span><button type="button" style="background:none;border:none;color:#ef4444;font-size:0.65rem;cursor:pointer;" title="Block User" onclick="blockGuestByHandle('${escapeJsArg(com.sender)}')">🚫</button>`;
       container.appendChild(div);
     });
   }, () => {});
@@ -3809,6 +4075,7 @@ function submitVideoComment() {
   if (!input || !input.value.trim() || !activeCommentVideoId || !db) return;
   db.collection("ugc_videos").doc(activeCommentVideoId).collection("comments").add({
     sender: getActiveName(),
+    senderUid: getActiveUid(),
     text: filterOffensiveWords(input.value.trim()),
     timestamp: firebase.firestore.FieldValue.serverTimestamp()
   }).then(() => { input.value = ''; }).catch(() => {});
@@ -4297,6 +4564,7 @@ function createPeerConnectionForDoc(docRef, isCaller, remoteVideoEl, statusEl) {
 function startLiveCamera() {
   pauseAllFeedMedia();
   closeTikTokModal('plus-modal');
+  pkGuestSlots = [];
   ensureLocalMedia().then(stream => {
     renderLiveCameraView(stream, false);
   }).catch(() => {
@@ -4319,24 +4587,41 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
   isCallMuted = false;
   isCallVideoOff = false;
   isPkActive = !!isPkConnected;
+  const totalParticipants = isPkConnected ? Math.min(4, Math.max(2, 1 + pkGuestSlots.length)) : 1;
+  const gridClass = totalParticipants >= 3 ? 'pk-grid-4' : (totalParticipants === 2 ? 'pk-grid-2' : '');
+  const guest1Name = pkGuestSlots[0] || opponentName;
+  const guest2Name = pkGuestSlots[1] || "Guest 3";
+  const guest3Name = pkGuestSlots[2] || "Guest 4";
+
   const preview = document.getElementById('preview-area');
   preview.innerHTML = `
-    <div id="pk-split-view" class="pk-split-container" style="grid-template-columns: ${isPkConnected ? '1fr 1fr' : '1fr'};">
+    <div id="pk-split-view" class="pk-split-container ${gridClass}">
       <div class="pk-pane">
-        <div class="pk-label-tag">🔴 You (Live) • <span id="pk-my-score">${pkMyScore} pts</span></div>
+        <div class="pk-label-tag">🔴 You (Host) • <span id="pk-my-score">${pkMyScore} pts</span></div>
         <video id="local-live-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
-      <div class="pk-pane" id="opponent-pane" style="display:${isPkConnected ? 'flex' : 'none'}; background:#1e1e24;">
-        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${escapeHtml(opponentName)} (PK) • <span id="pk-opp-score">${pkOpponentScore} pts</span></div>
+      <div class="pk-pane" id="opponent-pane" style="display:${totalParticipants >= 2 ? 'flex' : 'none'}; background:#1e1e24;">
+        <div class="pk-label-tag" id="opponent-tag-label">⚔️ ${escapeHtml(guest1Name)} • <span id="pk-opp-score">${pkOpponentScore} pts</span></div>
         <video id="opponent-live-video" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
       </div>
+      <div class="pk-pane" id="opponent-pane-3" style="display:${totalParticipants >= 3 ? 'flex' : 'none'}; background:#181820;">
+        <div class="pk-label-tag">⚔️ ${escapeHtml(guest2Name)} • <span>${Math.round(pkOpponentScore * 0.7)} pts</span></div>
+        <video id="opponent-live-video-3" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+      </div>
+      <div class="pk-pane" id="opponent-pane-4" style="display:${totalParticipants >= 4 ? 'flex' : 'none'}; background:#14141c;">
+        <div class="pk-label-tag">⚔️ ${escapeHtml(guest3Name)} • <span>${Math.round(pkMyScore * 0.8)} pts</span></div>
+        <video id="opponent-live-video-4" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+      </div>
     </div>
-    <div id="pk-connection-status" style="position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.74);color:#fff;padding:5px 10px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;pointer-events:none;">🎤 Your microphone is on. Open PK Settings to invite or manage PK.</div>
+    <div id="pk-connection-status" style="position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(0,0,0,.74);color:#fff;padding:5px 10px;border-radius:8px;font-size:.65rem;max-width:90%;text-align:center;pointer-events:none;">🎤 Live (${totalParticipants}/4). Viewers can watch, comment &amp; send coins/gifts!</div>
     <div class="live-pk-controls-row">
       <button type="button" id="pk-settings-btn" class="pk-settings-trigger" onclick="togglePkSettingsMenu(event)">⚙️ PK Settings ▾</button>
       <div id="pk-settings-menu" class="pk-settings-menu" onclick="event.stopPropagation()">
-        <button type="button" id="pk-invite-btn" class="live-pk-toggle-btn" onclick="closePkSettingsMenu(); openPkInviteModal();">⚔️ PK Invite</button>
-        <button type="button" id="pk-sim-btn" class="live-pk-toggle-btn" style="background:#4f46e5;" onclick="toggleLivePKBattleSim(); closePkSettingsMenu();">${isPkConnected ? '🎭 Stop Opponent Sim' : '🎭 Simulate Opponent'}</button>
+        <button type="button" id="pk-invite-btn" class="live-pk-toggle-btn" onclick="closePkSettingsMenu(); openPkInviteModal();">⚔️ Invite PK (Up to 4)</button>
+        <button type="button" id="pk-sim4-btn" class="live-pk-toggle-btn" style="background:#7c3aed;" onclick="toggleFourWayPkSim(); closePkSettingsMenu();">${totalParticipants === 4 ? '🎭 Exit 4-Way Sim' : '🎭 Simulate 4-Person PK'}</button>
+        <button type="button" id="pk-sim-btn" class="live-pk-toggle-btn" style="background:#4f46e5;" onclick="toggleLivePKBattleSim(); closePkSettingsMenu();">${isPkConnected ? '🎭 Stop Opponent Sim' : '🎭 Simulate 1v1 PK'}</button>
+        <button type="button" class="live-pk-toggle-btn" style="background:#0f766e;" onclick="closePkSettingsMenu(); openModeratorModal();">🛡️ Moderators &amp; Block</button>
+        <button type="button" class="live-pk-toggle-btn" style="background:#b45309;" onclick="closePkSettingsMenu(); openFreeGiftsModal();">🪙 Send Coins / Gifts</button>
         <button type="button" id="pk-mic-btn" class="live-pk-toggle-btn" style="background:#166534;" onclick="togglePkMic()">🎤 Mute PK Mic</button>
         <button type="button" id="pk-camera-btn" class="live-pk-toggle-btn" style="background:#27272a;" onclick="togglePkCamera()">📷 Camera On</button>
         <button type="button" id="pk-audio-btn" class="live-pk-toggle-btn" style="background:#075985;" onclick="enableOpponentAudio()">🔊 Enable Opponent Audio</button>
@@ -4346,6 +4631,36 @@ function renderLiveCameraView(stream, isPkConnected, opponentName = "Opponent") 
   `;
   const localVid = document.getElementById('local-live-video');
   if (localVid) localVid.srcObject = stream;
+}
+
+function toggleFourWayPkSim() {
+  if (!localMediaStream) {
+    ensureLocalMedia().then(stream => {
+      pkGuestSlots = ["Creator_2", "Creator_3", "Creator_4"];
+      renderLiveCameraView(stream, true, "Creator_2");
+      attachSimStreamsToFourWay();
+    }).catch(() => {});
+    return;
+  }
+  if (pkGuestSlots.length >= 3) {
+    pkGuestSlots = [];
+    renderLiveCameraView(localMediaStream, false);
+  } else {
+    pkGuestSlots = ["Creator_2", "Creator_3", "Creator_4"];
+    renderLiveCameraView(localMediaStream, true, "Creator_2");
+    attachSimStreamsToFourWay();
+  }
+}
+
+function attachSimStreamsToFourWay() {
+  if (!localMediaStream) return;
+  ['opponent-live-video', 'opponent-live-video-3', 'opponent-live-video-4'].forEach(id => {
+    const v = document.getElementById(id);
+    if (v) {
+      v.srcObject = localMediaStream;
+      v.play().catch(() => {});
+    }
+  });
 }
 
 function openPkInviteModal() {
@@ -4365,7 +4680,7 @@ function openPkInviteModal() {
     });
 
     if (onlineUsers.length === 0) {
-      list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">No other creators active right now. Use "Simulate Opponent" in PK Settings to test!</div>`;
+      list.innerHTML = `<div style="font-size:0.7rem; color:#a1a1aa; text-align:center; padding:12px;">No other creators active right now. Use "Simulate 4-Person PK" in PK Settings to test!</div>`;
       return;
     }
 
@@ -4391,6 +4706,9 @@ function openPkInviteModal() {
 function sendPkBattleInvite(targetUid, targetName) {
   const myUid = getActiveUid() || ensureDeviceUser().uid;
   const myName = getActiveName();
+  if (pkGuestSlots.length < 3 && !pkGuestSlots.includes(targetName)) {
+    pkGuestSlots.push(targetName);
+  }
 
   if (db) {
     ensureLocalMedia().then(stream => {
@@ -4403,14 +4721,10 @@ function sendPkBattleInvite(targetUid, targetName) {
         timestamp: firebase.firestore.FieldValue.serverTimestamp()
       });
     }).then((docRef) => {
-      const oppPane = document.getElementById('opponent-pane');
       const oppVid = document.getElementById('opponent-live-video');
-      const splitView = document.getElementById('pk-split-view');
-      if (splitView) splitView.style.gridTemplateColumns = '1fr 1fr';
-      if (oppPane) oppPane.style.display = 'flex';
       createPeerConnectionForDoc(docRef, true, oppVid, document.getElementById('pk-connection-status'));
       closeTikTokModal('pk-invite-modal');
-      alert(`⚔️ PK Battle invitation sent to @${targetName}!`);
+      alert(`⚔️ PK Battle invitation sent to @${targetName}! (${Math.min(4, 1 + pkGuestSlots.length)}/4 slots)`);
     }).catch(err => {
       alert("Error sending invite: " + err.message);
     });
@@ -4446,6 +4760,7 @@ function acceptPkBattleInvitation() {
 
   const docRef = db.collection("pk_invites").doc(inviteId);
   ensureLocalMedia().then(stream => {
+    pkGuestSlots = ["Challenger PK"];
     renderLiveCameraView(stream, true, "Challenger PK");
     const oppVid = document.getElementById('opponent-live-video');
     createPeerConnectionForDoc(docRef, false, oppVid, document.getElementById('pk-connection-status'));
@@ -4468,9 +4783,13 @@ function toggleLivePKBattleSim() {
   const simBtn = document.getElementById('pk-sim-btn');
   const statusEl = document.getElementById('pk-connection-status');
 
-  if (splitView) splitView.style.gridTemplateColumns = isPkActive ? '1fr 1fr' : '1fr';
+  if (splitView) {
+    splitView.classList.remove('pk-grid-4');
+    if (isPkActive) splitView.classList.add('pk-grid-2');
+    else splitView.classList.remove('pk-grid-2');
+  }
   if (opponentPane) opponentPane.style.display = isPkActive ? 'flex' : 'none';
-  if (simBtn) simBtn.innerText = isPkActive ? "🎭 Stop Opponent Sim" : "🎭 Simulate Opponent";
+  if (simBtn) simBtn.innerText = isPkActive ? "🎭 Stop Opponent Sim" : "🎭 Simulate 1v1 PK";
 
   if (isPkActive) {
     const localVideo = document.getElementById('local-live-video');
@@ -4484,6 +4803,7 @@ function toggleLivePKBattleSim() {
     }
     if (statusEl) statusEl.innerText = "⚔️ Simulated PK Battle Active";
   } else {
+    pkGuestSlots = [];
     if (opponentVid) {
       opponentVid.pause();
       opponentVid.srcObject = null;
@@ -4566,6 +4886,7 @@ function endPkBattle() {
   isCallMuted = false;
   isCallVideoOff = false;
   isPkActive = false;
+  pkGuestSlots = [];
   const preview = document.getElementById('preview-area');
   if (preview) {
     preview.innerHTML = `<div class="video-feed-container" id="ugc-video-feed"><div style="display:flex;justify-content:center;align-items:center;height:100%;color:#a1a1aa;font-size:.85rem;">Loading Community Videos...</div></div>`;
@@ -4789,24 +5110,27 @@ function loadModalChatMessages() {
 
     docs.forEach(entry => {
       const msg = entry.data;
+      if (isUserBlocked(msg.sender, msg.senderUid)) return;
       const div = document.createElement('div');
-      div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:6px; font-size:0.75rem; color:#fff; display:flex; align-items:center; gap:8px; flex-shrink:0;";
-      const initial = msg.sender ? msg.sender.charAt(0).toUpperCase() : 'U';
+      div.style.cssText = "background:rgba(255,255,255,0.06); padding:8px; border-radius:8px; font-size:0.75rem; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:8px;";
+      const safeName = filterOffensiveWords(msg.sender || 'User');
+      const safeMsg = filterOffensiveWords(msg.text || '');
       div.innerHTML = `
-        <div class="avatar-ring-container" style="width:30px; height:30px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeJsArg(msg.sender)}', '${escapeJsArg(msg.avatar || '')}', '${escapeJsArg(msg.senderUid || '')}')">
-          <div class="avatar-ring-img">
-            ${msg.avatar ? `<img src="${escapeHtml(msg.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(initial)}
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="avatar-ring-container" style="width:26px; height:26px; flex-shrink:0;" onclick="openVisitedUserProfile('${escapeJsArg(safeName)}', '${escapeJsArg(msg.avatar || '')}', '${escapeJsArg(msg.senderUid || '')}')">
+            <div class="avatar-ring-img">
+              ${msg.avatar ? `<img src="${escapeHtml(msg.avatar)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml(safeName.charAt(0).toUpperCase())}
+            </div>
           </div>
+          <div><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeJsArg(safeName)}', '${escapeJsArg(msg.avatar || '')}', '${escapeJsArg(msg.senderUid || '')}')">@${escapeHtml(safeName)}:</b> ${escapeHtml(safeMsg)}</div>
         </div>
-        <div style="flex:1;"><b style="cursor:pointer;" onclick="openVisitedUserProfile('${escapeJsArg(msg.sender)}', '${escapeJsArg(msg.avatar || '')}', '${escapeJsArg(msg.senderUid || '')}')">@${escapeHtml(msg.sender)}:</b> ${escapeHtml(filterOffensiveWords(msg.text))}</div>
-        <button type="button" class="btn btn-primary" style="padding:2px 6px; font-size:0.6rem;" onclick="startP2pCallWithUser('${escapeJsArg(msg.senderUid || '')}', '${escapeJsArg(msg.sender || 'Creator')}')">📞 Call</button>
+        <button type="button" style="background:none;border:none;color:#ef4444;font-size:0.68rem;cursor:pointer;" title="Block User" onclick="blockGuestByHandle('${escapeJsArg(safeName)}'); loadModalChatMessages();">🚫</button>
       `;
       listContainer.appendChild(div);
     });
     listContainer.scrollTop = listContainer.scrollHeight;
   }).catch((error) => {
-    console.error("Could not load Global Lounge messages:", error);
-    listContainer.innerHTML = `<div style="font-size:.75rem;color:#fca5a5;">Chat load failed (${escapeHtml(error.code || "error")}). Check Firestore Rules.</div>`;
+    console.error("Failed to load modal chat:", error);
   });
 }
 
@@ -4814,107 +5138,206 @@ function sendModalChatMessage() {
   const input = document.getElementById('global-modal-chat-input');
   if (!input || !input.value.trim()) return;
   if (!hasActiveSession()) {
-    alert("Please sign in via Profile to send messages in Global Lounge.");
+    alert("Please sign in first to send messages in Global Lounge.");
     return;
   }
-  if (!db) { alert("Chat is unavailable because Firestore is not connected."); return; }
-
   const text = filterOffensiveWords(input.value.trim());
-  const myName = getActiveName();
   const myUid = getActiveUid();
-  const nowMs = Date.now();
+  const myName = getActiveName();
+  input.value = '';
 
-  db.collection("global_lounge_messages").add({
-    sender: myName,
-    senderUid: myUid,
-    avatar: myAvatarPhotoUrl || "",
-    text,
-    createdAtMs: nowMs,
-    timestamp: firebase.firestore.FieldValue.serverTimestamp()
-  }).then(() => {
-    input.value = "";
-    loadModalChatMessages();
-  }).catch(error => {
-    console.error("Global Lounge send failed:", error);
-    alert("Message was not sent (" + (error.code || "error") + "): " + (error.message || error));
-  });
+  appendChatBubble(myName, text, myAvatarPhotoUrl, myUid, "", true);
+
+  if (db) {
+    db.collection("global_lounge_messages").add({
+      sender: myName,
+      senderUid: myUid,
+      avatar: myAvatarPhotoUrl || "",
+      text: text,
+      createdAtMs: Date.now(),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(() => {
+      loadModalChatMessages();
+    }).catch((err) => {
+      console.error("Failed to send chat message:", err);
+      alert("Chat failed to send: " + (err.message || err));
+    });
+  }
 }
 
 function sendChatMessage() {
-  const box = document.getElementById('chat-box');
-  if (!box || !box.value.trim()) return;
+  const input = document.getElementById('chat-box');
+  if (!input || !input.value.trim()) return;
   if (!hasActiveSession()) {
-    alert("Please sign in via Profile to send messages in Global Lounge.");
+    alert("Please sign in first to send messages in Global Lounge.");
     return;
   }
-  if (!db) { alert("Chat is unavailable because Firestore is not connected."); return; }
-
-  const msg = filterOffensiveWords(box.value.trim());
-  const myName = getActiveName();
+  const text = filterOffensiveWords(input.value.trim());
   const myUid = getActiveUid();
-  const nowMs = Date.now();
+  const myName = getActiveName();
+  input.value = '';
 
-  db.collection("global_lounge_messages").add({
-    sender: myName,
-    senderUid: myUid,
-    avatar: myAvatarPhotoUrl || "",
-    text: msg,
-    createdAtMs: nowMs,
-    timestamp: firebase.firestore.FieldValue.serverTimestamp()
-  }).then(() => {
-    box.value = "";
-  }).catch(error => {
-    console.error("Global Lounge send failed:", error);
-    alert("Message was not sent (" + (error.code || "error") + "): " + (error.message || error));
-  });
-}
+  appendChatBubble(myName, text, myAvatarPhotoUrl, myUid, "", true);
 
-function setRadioStatus(text) {
-  const el = document.getElementById('radio-status-display');
-  if (el) el.innerText = text;
-}
-
-function clearRadioFailoverTimer() {
-  if (radioFailoverTimer) {
-    clearTimeout(radioFailoverTimer);
-    radioFailoverTimer = null;
+  if (db) {
+    db.collection("global_lounge_messages").add({
+      sender: myName,
+      senderUid: myUid,
+      avatar: myAvatarPhotoUrl || "",
+      text: text,
+      createdAtMs: Date.now(),
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch((err) => {
+      console.error("Failed to send chat message:", err);
+      alert("Chat failed to send: " + (err.message || err));
+    });
   }
 }
 
-function stopSynthRadio() {
-  if (radioSynthTimer) {
-    clearInterval(radioSynthTimer);
-    radioSynthTimer = null;
+function saveProfileDetails() {
+  if (isExplicitlySignedOut) ensureDeviceUser();
+  const name = document.getElementById('edit-name').value.trim() || 'User';
+  const bio = document.getElementById('edit-bio').value.trim();
+  const region = document.getElementById('edit-region').value.trim() || 'Vietnam';
+  const age = document.getElementById('edit-age').value.trim() || '25';
+  safeStorageSet('vibepulse_name', name);
+  safeStorageSet('vibepulse_bio', bio);
+  safeStorageSet('vibepulse_region', region);
+  safeStorageSet('vibepulse_age', age);
+  renderAllAvatars();
+  syncUserProfileToDb();
+  alert("Profile saved!");
+  closeTikTokModal('profile-modal');
+}
+
+function handleBackNavigation() {
+  const openModal = document.querySelector('.tiktok-modal.active');
+  if (openModal) {
+    closeTikTokModal(openModal.id);
+    return;
+  }
+  const menu = document.getElementById('feature-dropdown-menu');
+  if (menu && menu.classList.contains('active')) {
+    menu.classList.remove('active');
+    return;
+  }
+  const laughMenu = document.getElementById('laugh-popout-menu');
+  if (laughMenu && laughMenu.classList.contains('active')) {
+    laughMenu.classList.remove('active');
+    return;
+  }
+  const pkMenu = document.getElementById('pk-settings-menu');
+  if (pkMenu && pkMenu.classList.contains('open')) {
+    pkMenu.classList.remove('open');
+    return;
+  }
+  const emojiDrawer = document.getElementById('emoji-popup-drawer');
+  if (emojiDrawer && emojiDrawer.classList.contains('active')) {
+    emojiDrawer.classList.remove('active');
+    return;
+  }
+  if (localMediaStream || peerConnection) {
+    endPkBattle();
+    return;
+  }
+  if (!document.getElementById('ugc-video-feed')) {
+    loadUgcVideoFeed();
   }
 }
 
-function startSynthRadio(presetKey) {
-  stopSynthRadio();
-  const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
-  const notes = preset.notes || [220.00, 261.63, 329.63, 392.00];
-  const wave = preset.wave || 'sine';
-  let step = 0;
+function startGlobalHudSync() {
+  if (hudUsersUnsubscribe) { hudUsersUnsubscribe(); hudUsersUnsubscribe = null; }
+  const hudEl = document.getElementById('top-hud-count');
+  if (!db) {
+    if (hudEl) hudEl.innerText = hasActiveSession() ? '1' : '0';
+    return;
+  }
 
-  const playCue = () => {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = wave;
-      osc.frequency.setValueAtTime(notes[step % notes.length], now);
-      gain.gain.setValueAtTime(0.025, now);
-      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.55);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.58);
-      step++;
-    } catch (e) {}
-  };
-  playCue();
-  radioSynthTimer = setInterval(playCue, 4200);
+  try {
+    hudUsersUnsubscribe = db.collection("users").onSnapshot((snapshot) => {
+      let activeCount = 0;
+      const myUid = getActiveUid();
+      snapshot.forEach(docSnap => {
+        const u = docSnap.data();
+        if (isUserRecentlyActive(u) || (!isExplicitlySignedOut && myUid && u.uid === myUid && !document.hidden && navigator.onLine)) {
+          activeCount++;
+        }
+      });
+      if (hudEl) hudEl.innerText = String(activeCount);
+    }, () => {
+      if (hudEl) hudEl.innerText = hasActiveSession() ? '1' : '0';
+    });
+  } catch (e) {}
+}
+
+function parseYoutubeId(url) {
+  const m = String(url || '').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function renderJukeboxPlayer(youtubeUrl) {
+  pauseAllFeedMedia();
+  const vidId = parseYoutubeId(youtubeUrl);
+  const preview = document.getElementById('preview-area');
+  if (!preview) return;
+  if (!vidId) {
+    alert("Could not recognize a valid YouTube video URL.");
+    return;
+  }
+
+  if (!jukeboxHistory.includes(youtubeUrl)) {
+    jukeboxHistory.unshift(youtubeUrl);
+    jukeboxHistory = jukeboxHistory.slice(0, 5);
+  }
+
+  const loopParam = jukeboxLoopEnabled ? `&loop=1&playlist=${vidId}` : '';
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&rel=0${loopParam}`;
+
+  preview.innerHTML = `
+    <div style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:66px 12px 175px 12px; gap:8px;">
+      <div style="width:100%; max-width:460px; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.2); box-shadow:0 10px 30px rgba(0,0,0,0.85);">
+        <iframe src="${embedSrc}" title="VibePulse YouTube Jukebox" style="width:100%; height:100%; border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div style="width:100%; max-width:460px; display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.7rem;" onclick="toggleJukeboxLoop('${escapeJsArg(youtubeUrl)}')">${jukeboxLoopEnabled ? '🔁 Loop: ON' : '🔁 Loop: OFF'}</button>
+        <button type="button" class="btn btn-primary" style="padding:7px 10px; font-size:0.7rem;" onclick="triggerAction('jukebox')">🔍 Change Track</button>
+        <button type="button" class="btn btn-secondary" style="padding:7px 10px; font-size:0.7rem;" onclick="loadUgcVideoFeed()">🏠 Back to Feed</button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleJukeboxLoop(currentUrl) {
+  jukeboxLoopEnabled = !jukeboxLoopEnabled;
+  renderJukeboxPlayer(currentUrl);
+}
+
+function triggerAction(type) {
+  if (type === 'jukebox') {
+    pauseAllFeedMedia();
+    const chipsHtml = jukeboxQuickPicks.map(item =>
+      `<button type="button" class="jukebox-chip-btn" onclick="renderJukeboxPlayer('${escapeJsArg(item.url)}')">${escapeHtml(item.label)}</button>`
+    ).join('');
+
+    document.getElementById('preview-area').innerHTML = `
+      <div class="media-placeholder">
+        🎵 <b>VibePulse YouTube Jukebox</b><br>
+        <span style="font-size:0.7rem; color:#a1a1aa;">Paste any YouTube URL or pick a live mix below</span><br><br>
+        <input type="text" id="yt-url-input" class="input-field" placeholder="Paste YouTube URL..." style="margin-bottom:8px;">
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="loadYoutubeUrl()">▶ Play Track</button>
+          <button type="button" class="btn btn-secondary" onclick="loadUgcVideoFeed()">🏠 Feed</button>
+        </div>
+        <div class="jukebox-preset-chips">${chipsHtml}</div>
+      </div>
+    `;
+  }
+}
+
+function loadYoutubeUrl() {
+  const url = document.getElementById('yt-url-input').value.trim();
+  if (!url) { alert("Please paste a YouTube link or tap a preset mix."); return; }
+  renderJukeboxPlayer(url);
 }
 
 function setupRadioAudioEvents() {
@@ -4923,84 +5346,90 @@ function setupRadioAudioEvents() {
   audio.dataset.bound = '1';
 
   audio.addEventListener('playing', () => {
-    clearRadioFailoverTimer();
-    stopSynthRadio();
+    if (radioFailoverTimer) { clearTimeout(radioFailoverTimer); radioFailoverTimer = null; }
+    stopRadioSynthBackup();
     const preset = radioStationPresets[activeRadioPresetKey] || radioStationPresets.lofi;
+    const status = document.getElementById('radio-status-display');
     const playBtn = document.getElementById('radio-play-btn');
+    if (status) status.innerText = `🟢 Live: ${preset.label}`;
     if (playBtn) playBtn.innerText = "⏸ Pause";
-    setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${activeRadioUrlIndex + 1})`);
   });
 
   audio.addEventListener('error', () => {
-    if (!audio.getAttribute('src')) return;
-    const sessionAtError = radioSessionId;
-    clearRadioFailoverTimer();
-    if (sessionAtError === radioSessionId) {
-      playRadioPreset(activeRadioPresetKey, activeRadioUrlIndex + 1, sessionAtError);
-    }
+    advanceRadioRelayOrSynth();
   });
 }
 
-function playRadioPreset(presetKey, urlIndex = 0, explicitSession = null) {
-  const audio = document.getElementById('radio-audio');
-  const playBtn = document.getElementById('radio-play-btn');
+function startRadioSynthBackup(presetKey) {
+  stopRadioSynthBackup();
   const preset = radioStationPresets[presetKey] || radioStationPresets.lofi;
+  let step = 0;
+  const playStep = () => {
+    const freq = preset.notes[step % preset.notes.length];
+    playToneSequence([freq, freq * 1.25], {
+      type: preset.wave || 'sine',
+      duration: 0.38,
+      gap: 0.18,
+      volume: 0.08
+    });
+    step++;
+  };
+  playStep();
+  radioSynthTimer = setInterval(playStep, 850);
+  const status = document.getElementById('radio-status-display');
+  const playBtn = document.getElementById('radio-play-btn');
+  if (status) status.innerText = `🎹 Built-in Synth: ${preset.label}`;
+  if (playBtn) playBtn.innerText = "⏸ Pause";
+}
 
-  if (explicitSession === null) {
-    radioSessionId++;
+function stopRadioSynthBackup() {
+  if (radioSynthTimer) {
+    clearInterval(radioSynthTimer);
+    radioSynthTimer = null;
   }
-  const currentSession = explicitSession !== null ? explicitSession : radioSessionId;
+}
 
-  const wrappedIndex = urlIndex % (preset.urls.length + 1);
-  activeRadioPresetKey = presetKey;
-  activeRadioUrlIndex = wrappedIndex;
-  clearRadioFailoverTimer();
-  stopSynthRadio();
+function advanceRadioRelayOrSynth() {
+  const preset = radioStationPresets[activeRadioPresetKey] || radioStationPresets.lofi;
+  if (activeRadioUrlIndex + 1 < preset.urls.length) {
+    playRadioPreset(activeRadioPresetKey, activeRadioUrlIndex + 1);
+  } else {
+    startRadioSynthBackup(activeRadioPresetKey);
+  }
+}
 
+function playRadioPreset(presetKey, urlIndex = 0) {
+  const audio = document.getElementById('radio-audio');
+  const status = document.getElementById('radio-status-display');
+  const playBtn = document.getElementById('radio-play-btn');
   if (!audio) return;
 
-  if (wrappedIndex >= preset.urls.length) {
-    setRadioStatus(`${preset.label} • Relays busy, tap Relay`);
-    startSynthRadio(presetKey);
-    if (playBtn) playBtn.innerText = "⏸ Pause";
-    return;
-  }
+  activeRadioPresetKey = radioStationPresets[presetKey] ? presetKey : 'lofi';
+  const preset = radioStationPresets[activeRadioPresetKey];
+  activeRadioUrlIndex = urlIndex % preset.urls.length;
+  const streamUrl = preset.urls[activeRadioUrlIndex];
 
-  const targetUrl = preset.urls[wrappedIndex];
-  audio.pause();
-  audio.removeAttribute('src');
+  stopRadioSynthBackup();
+  if (radioFailoverTimer) { clearTimeout(radioFailoverTimer); radioFailoverTimer = null; }
+  const currentSession = ++radioSessionId;
+
+  if (status) status.innerText = `⏳ Connecting ${preset.label} (Relay ${activeRadioUrlIndex + 1}/${preset.urls.length})...`;
+  if (playBtn) playBtn.innerText = "⏸ Pause";
+
+  audio.crossOrigin = "anonymous";
+  audio.src = streamUrl;
   audio.load();
-  audio.src = targetUrl;
-  audio.load();
-  setRadioStatus(`Buffering ${preset.label} (Relay #${wrappedIndex + 1}/${preset.urls.length})...`);
+  audio.play().catch(() => {
+    if (currentSession === radioSessionId) {
+      advanceRadioRelayOrSynth();
+    }
+  });
 
   radioFailoverTimer = setTimeout(() => {
-    if (currentSession !== radioSessionId) return;
-    if (audio.paused && audio.readyState === 0) {
-      playRadioPreset(presetKey, wrappedIndex + 1, currentSession);
+    if (currentSession === radioSessionId && (audio.paused || audio.readyState < 2)) {
+      advanceRadioRelayOrSynth();
     }
-  }, 8500);
-
-  const playPromise = audio.play();
-  if (playPromise && typeof playPromise.then === 'function') {
-    playPromise.then(() => {
-      if (currentSession !== radioSessionId) return;
-      clearRadioFailoverTimer();
-      stopSynthRadio();
-      if (playBtn) playBtn.innerText = "⏸ Pause";
-      setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${wrappedIndex + 1})`);
-    }).catch((err) => {
-      if (currentSession !== radioSessionId) return;
-      if (err && err.name === 'NotAllowedError') {
-        clearRadioFailoverTimer();
-        setRadioStatus("Tap Play to allow audio playback");
-        if (playBtn) playBtn.innerText = "▶ Play";
-        return;
-      }
-      clearRadioFailoverTimer();
-      playRadioPreset(presetKey, wrappedIndex + 1, currentSession);
-    });
-  }
+  }, 5500);
 }
 
 function changeRadioStation(stationKey) {
@@ -5009,282 +5438,96 @@ function changeRadioStation(stationKey) {
 
 function toggleRadio() {
   const audio = document.getElementById('radio-audio');
-  const select = document.getElementById('radio-station-select');
   const playBtn = document.getElementById('radio-play-btn');
-  if (!audio || !select) return;
+  const select = document.getElementById('radio-station-select');
+  const key = select ? select.value : activeRadioPresetKey;
 
-  const hasActiveSource = !!audio.getAttribute('src');
-  const isPlayingStream = !audio.paused && hasActiveSource;
-  const isPlayingSynth = !!radioSynthTimer;
-
-  if (isPlayingStream || isPlayingSynth) {
-    radioSessionId++;
-    clearRadioFailoverTimer();
-    audio.pause();
-    stopSynthRadio();
-    if (playBtn) playBtn.innerText = "▶ Play";
-    setRadioStatus("Paused");
-  } else if (hasActiveSource && audio.paused && audio.readyState >= 2) {
-    stopSynthRadio();
-    audio.play().then(() => {
-      if (playBtn) playBtn.innerText = "⏸ Pause";
-      const preset = radioStationPresets[activeRadioPresetKey] || radioStationPresets.lofi;
-      setRadioStatus(`Playing Live Music: ${preset.label} (Relay #${activeRadioUrlIndex + 1})`);
-    }).catch(() => {
-      playRadioPreset(select.value, 0);
-    });
+  if (radioSynthTimer || (audio && !audio.paused)) {
+    stopRadio();
   } else {
-    playRadioPreset(select.value, 0);
+    if (playBtn) playBtn.innerText = "⏳";
+    playRadioPreset(key, 0);
   }
 }
 
 function stopRadio() {
   const audio = document.getElementById('radio-audio');
+  const status = document.getElementById('radio-status-display');
   const playBtn = document.getElementById('radio-play-btn');
   radioSessionId++;
-  clearRadioFailoverTimer();
-  stopSynthRadio();
+  if (radioFailoverTimer) { clearTimeout(radioFailoverTimer); radioFailoverTimer = null; }
+  stopRadioSynthBackup();
   if (audio) {
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
   }
+  if (status) status.innerText = "Stopped — Select or press Play";
   if (playBtn) playBtn.innerText = "▶ Play";
-  setRadioStatus("Stopped");
-}
-
-function startGlobalHudSync() {
-  if (hudUsersUnsubscribe) {
-    hudUsersUnsubscribe();
-    hudUsersUnsubscribe = null;
-  }
-  const hudEl = document.getElementById('top-hud-count');
-  if (!db) {
-    if (hudEl) hudEl.innerText = "0";
-    return;
-  }
-
-  try {
-    hudUsersUnsubscribe = db.collection("users").limit(100).onSnapshot((snapshot) => {
-      let activeCount = 0;
-      const seenUids = new Set();
-      snapshot.forEach(docSnap => {
-        const user = docSnap.data() || {};
-        const uid = user.uid || docSnap.id;
-        if (!uid || seenUids.has(uid)) return;
-        if (isUserRecentlyActive(user)) {
-          seenUids.add(uid);
-          activeCount++;
-        }
-      });
-      if (hudEl) hudEl.innerText = String(activeCount);
-    }, () => {
-      if (hudEl) hudEl.innerText = "0";
-    });
-  } catch (e) {
-    if (hudEl) hudEl.innerText = "0";
-  }
-}
-
-function triggerAction(action) {
-  pauseAllFeedMedia();
-  const preview = document.getElementById('preview-area');
-  if (action === 'jukebox') {
-    const chipsHtml = jukeboxQuickPicks.map(p =>
-      `<button type="button" class="jukebox-chip-btn" onclick="loadQuickJukeboxTrack('${escapeJsArg(p.url)}')">${escapeHtml(p.label)}</button>`
-    ).join('');
-    preview.innerHTML = `
-      <div class="media-placeholder">
-        🎵 <b>Enhanced YouTube Jukebox</b>
-        <div style="font-size:0.68rem; color:#a1a1aa; margin-top:2px;">Paste a YouTube link or tap a preset channel</div>
-        <div class="jukebox-preset-chips">${chipsHtml}</div>
-        <input type="text" id="song-link-input" class="input-field" style="margin-top:8px;" placeholder="Paste YouTube URL or 11-char video ID...">
-        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" style="flex:1;" onclick="playYouTubeTrack()">▶ Play</button>
-          <button type="button" class="btn btn-secondary" id="jukebox-loop-btn" onclick="toggleJukeboxLoop()">🔁 Loop: Off</button>
-          <button type="button" class="btn btn-secondary" onclick="clearJukeboxStage()">⏹ Clear</button>
-        </div>
-        <div id="youtube-player-frame" style="margin-top:10px; height:170px; background:#000; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#71717a; font-size:0.75rem;">
-          No track loaded yet
-        </div>
-        <div id="jukebox-history-bar" style="margin-top:8px; display:flex; flex-direction:column; gap:4px; text-align:left;"></div>
-      </div>
-    `;
-    renderJukeboxHistory();
-  }
-}
-
-function extractYouTubeId(rawUrl) {
-  if (!rawUrl) return null;
-  const trimmed = rawUrl.trim();
-  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-  const match = trimmed.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-  return match ? match[1] : null;
-}
-
-function loadQuickJukeboxTrack(url) {
-  const input = document.getElementById('song-link-input');
-  if (input) input.value = url;
-  playYouTubeTrack();
-}
-
-function toggleJukeboxLoop() {
-  jukeboxLoopEnabled = !jukeboxLoopEnabled;
-  const btn = document.getElementById('jukebox-loop-btn');
-  if (btn) btn.innerText = jukeboxLoopEnabled ? "🔁 Loop: On" : "🔁 Loop: Off";
-  const currentInput = document.getElementById('song-link-input');
-  if (currentInput && extractYouTubeId(currentInput.value)) {
-    playYouTubeTrack();
-  }
-}
-
-function clearJukeboxStage() {
-  const frame = document.getElementById('youtube-player-frame');
-  const input = document.getElementById('song-link-input');
-  if (frame) {
-    frame.innerHTML = "Track cleared";
-  }
-  if (input) input.value = "";
-}
-
-function renderJukeboxHistory() {
-  const histEl = document.getElementById('jukebox-history-bar');
-  if (!histEl || jukeboxHistory.length === 0) return;
-  histEl.innerHTML = `<div style="font-size:0.65rem; color:var(--accent-cyan); font-weight:bold;">Recent Tracks:</div>` +
-    jukeboxHistory.slice(0, 3).map(id =>
-      `<button type="button" style="background:rgba(255,255,255,0.06); border:1px solid #27272a; color:#e4e4e7; padding:4px 8px; border-radius:6px; font-size:0.66rem; text-align:left; cursor:pointer;" onclick="playYouTubeById('${escapeJsArg(id)}')">▶ YouTube ID: ${escapeHtml(id)}</button>`
-    ).join('');
-}
-
-function playYouTubeById(videoId) {
-  const frame = document.getElementById('youtube-player-frame');
-  if (!frame || !videoId) return;
-  const loopParam = jukeboxLoopEnabled ? `&loop=1&playlist=${encodeURIComponent(videoId)}` : '';
-  frame.innerHTML = `<iframe width="100%" height="100%" src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1${loopParam}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-  jukeboxHistory = [videoId, ...jukeboxHistory.filter(x => x !== videoId)].slice(0, 6);
-  renderJukeboxHistory();
-}
-
-function playYouTubeTrack() {
-  const input = document.getElementById('song-link-input');
-  const rawUrl = input ? input.value : '';
-  const videoId = extractYouTubeId(rawUrl);
-  if (videoId) {
-    playYouTubeById(videoId);
-  } else {
-    alert("Please enter a valid YouTube link or 11-character video ID.");
-  }
-}
-
-function saveProfileDetails() {
-  if (isExplicitlySignedOut && !getActiveUid()) {
-    ensureDeviceUser();
-  }
-  const name = document.getElementById('edit-name').value.trim();
-  const bio = document.getElementById('edit-bio').value.trim();
-  const region = document.getElementById('edit-region').value.trim();
-  const age = document.getElementById('edit-age').value.trim();
-
-  if (name) safeStorageSet('vibepulse_name', name);
-  safeStorageSet('vibepulse_bio', bio);
-  safeStorageSet('vibepulse_region', region);
-  safeStorageSet('vibepulse_age', age);
-
-  renderAllAvatars();
-  syncUserProfileToDb();
-  startPresenceHeartbeat();
-  startPkInviteListener();
-  startCallInviteListener();
-  startGlobalChatListener();
-  loadModalChatMessages();
-  closeTikTokModal('profile-modal');
-  alert("Profile dashboard updated!");
 }
 
 function openVoiceTranslatorModal() { openTikTokModal('voice-translator-modal'); }
 
 function updateLiveTranslationPreview() {
-  const input = document.getElementById('translator-input-text');
-  const preview = document.getElementById('translator-output-preview');
-  const langSelect = document.getElementById('target-lang-select');
-  const lang = langSelect ? langSelect.value : 'vi';
-  if (!input || !preview) return;
-  const text = input.value.trim();
-  if (!text) {
-    preview.innerText = "";
-    return;
-  }
+  const input = document.getElementById('translator-input-text').value.trim();
+  const targetLang = document.getElementById('target-lang-select').value;
+  const output = document.getElementById('translator-output-preview');
+  if (!output) return;
+  if (!input) { output.innerText = ""; return; }
 
-  preview.innerText = "Translating...";
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${encodeURIComponent(lang)}`;
-  fetch(url)
-    .then(res => res.ok ? res.json() : Promise.reject(new Error("Translation HTTP error")))
-    .then(data => {
-      if (data && data.responseData && data.responseData.translatedText) {
-        preview.innerText = data.responseData.translatedText;
-      } else {
-        preview.innerText = text;
-      }
-    })
-    .catch(() => {
-      preview.innerText = text;
-    });
+  const dict = {
+    "hello": { vi: "Xin chào", en: "Hello", es: "Hola", fr: "Bonjour", zh: "你好", ja: "こんにちは", ko: "안녕하세요" },
+    "hi": { vi: "Chào bạn", en: "Hi", es: "Hola", fr: "Salut", zh: "嗨", ja: "やあ", ko: "안녕" },
+    "good": { vi: "Tuyệt vời", en: "Good", es: "Bueno", fr: "Bien", zh: "好", ja: "良い", ko: "좋아요" },
+    "thank you": { vi: "Cảm ơn bạn", en: "Thank you", es: "Gracias", fr: "Merci", zh: "谢谢", ja: "ありがとう", ko: "감사합니다" },
+    "love": { vi: "Yêu thích", en: "Love", es: "Amor", fr: "Amour", zh: "爱", ja: "愛", ko: "사랑" }
+  };
+
+  const lower = input.toLowerCase();
+  if (dict[lower] && dict[lower][targetLang]) {
+    output.innerText = dict[lower][targetLang];
+  } else {
+    output.innerText = `[${targetLang.toUpperCase()}] ${input}`;
+  }
 }
 
+let speechRec = null;
 function toggleInteractiveMicRecording() {
   const btn = document.getElementById('mic-record-action-btn');
-  const input = document.getElementById('translator-input-text');
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  if (!SpeechRec) {
-    alert("Speech recognition is not supported on this device.");
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Speech recognition is not supported on this browser.");
     return;
   }
-
-  const recognition = new SpeechRec();
-  recognition.lang = 'en-US';
-  recognition.interimResults = false;
-  if (btn) btn.innerText = "⏹️ Listening...";
-
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    if (input) {
-      input.value = transcript;
-      updateLiveTranslationPreview();
-    }
+  if (speechRec) {
+    speechRec.stop();
+    speechRec = null;
+    btn.innerText = "🎙️ Record Speech";
+    return;
+  }
+  speechRec = new SpeechRecognition();
+  speechRec.lang = 'en-US';
+  speechRec.interimResults = false;
+  btn.innerText = "🔴 Listening...";
+  speechRec.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    document.getElementById('translator-input-text').value = transcript;
+    updateLiveTranslationPreview();
+    btn.innerText = "🎙️ Record Speech";
+    speechRec = null;
   };
-
-  recognition.onend = () => {
-    if (btn) btn.innerText = "🎙️ Record Speech";
+  speechRec.onerror = () => {
+    btn.innerText = "🎙️ Record Speech";
+    speechRec = null;
   };
-
-  recognition.onerror = () => {
-    if (btn) btn.innerText = "🎙️ Record Speech";
-  };
-
-  recognition.start();
+  speechRec.start();
 }
 
 function submitVoiceTranslation() {
-  const preview = document.getElementById('translator-output-preview');
-  if (!preview) return;
-  document.getElementById('chat-box').value = preview.innerText;
+  const translated = document.getElementById('translator-output-preview').innerText.trim();
+  if (!translated) return;
+  document.getElementById('chat-box').value += (document.getElementById('chat-box').value ? ' ' : '') + translated;
   closeTikTokModal('voice-translator-modal');
-}
-
-function handleBackNavigation() {
-  pauseAllFeedMedia();
-  document.querySelectorAll('.tiktok-modal.active').forEach(m => m.classList.remove('active'));
-  document.getElementById('feature-dropdown-menu').classList.remove('active');
-  const laughMenu = document.getElementById('laugh-popout-menu');
-  if (laughMenu) laughMenu.classList.remove('active');
-  cleanupPeerConnection();
-  cleanupLocalStream();
-  const preview = document.getElementById('preview-area');
-  if (preview) {
-    preview.innerHTML = '<div class="video-feed-container" id="ugc-video-feed"></div>';
-    loadUgcVideoFeed();
-  }
 }
 </script>
 </body>
